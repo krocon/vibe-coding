@@ -5,14 +5,15 @@
 
 :root {
   color-scheme: dark;
-  --bg: rgb(17, 17, 20);
-  --surface: #18181d;
-  --surface-raised: #222229;
+  --bg: #0b0e14;
+  --bg-stage: radial-gradient(ellipse 78% 68% at 50% 42%, #252d3b 0%, #121722 50%, #0b0e14 100%);
+  --surface: #131822;
+  --surface-raised: #1c2433;
   --ink: #52ff78;
   --ink-body: #b8f5c5;
   --ink-muted: #79cf8b;
   --ink-strong: #8effa7;
-  --ink-on-solid: #111114;
+  --ink-on-solid: #0b0e14;
   --border-dim: rgba(82, 255, 120, 0.52);
   --shadow-pixel: rgba(82, 255, 120, 0.24);
   --shadow-strong: rgba(82, 255, 120, 0.36);
@@ -26,14 +27,15 @@
 
 /* Synchronizes page theme smoothly when user switches CRT phosphor to Amber */
 html[data-phosphor='amber'] {
-  --bg: rgb(17, 17, 20);
-  --surface: #1b1919;
-  --surface-raised: #252221;
+  --bg: #0c0a08;
+  --bg-stage: radial-gradient(ellipse 78% 68% at 50% 42%, #28231d 0%, #15120f 52%, #0c0a08 100%);
+  --surface: #171411;
+  --surface-raised: #221d18;
   --ink: #ffb84d;
   --ink-body: #ffe0b5;
   --ink-muted: #d9a05b;
   --ink-strong: #ffd28a;
-  --ink-on-solid: #111114;
+  --ink-on-solid: #0c0a08;
   --border-dim: rgba(255, 184, 77, 0.52);
   --shadow-pixel: rgba(255, 184, 77, 0.24);
   --shadow-strong: rgba(255, 184, 77, 0.36);
@@ -69,6 +71,16 @@ body {
   color: var(--ink-body);
   min-height: 100svh;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Fixed compositor-friendly studio spotlight vignette behind both 3D Apple //c and editorial content */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--bg-stage);
 }
 
 strong {
@@ -297,7 +309,7 @@ html[data-scroll='true'] #tip-scroll {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(17, 17, 20, 0.92);
+  background: rgba(11, 14, 20, 0.9);
   color: var(--ink);
   border: 1px solid var(--ink);
   box-shadow: 4px 4px var(--shadow-pixel);
@@ -426,7 +438,7 @@ body.menu-open .top-nav .btn {
   left: -100px;
   right: 100vw;
   z-index: 10;
-  background-color: rgba(17, 17, 20, 0.97);
+  background-color: rgba(11, 14, 20, 0.96);
   border-right: dashed 2px var(--ink);
   color: var(--ink);
   overflow: hidden;
@@ -483,7 +495,7 @@ main {
   z-index: 2;
   margin-top: 200vh;
   padding: 40px 0 32px;
-  background-color: var(--bg);
+  background-color: transparent;
 }
 
 .content-section {
@@ -539,6 +551,8 @@ main {
 }
 
 .section-divider {
+  position: relative;
+  z-index: 2;
   border: 0;
   border-top: dashed 2px var(--border-dim);
   width: var(--col-text);
@@ -1002,7 +1016,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgba(10, 10, 13, 0.84);
+  background: rgba(7, 10, 15, 0.84);
   backdrop-filter: blur(5px);
   overflow: hidden;
   overscroll-behavior: contain;

@@ -322,8 +322,9 @@ export async function initRetroStage(opts: RetroStageOptions): Promise<RetroStag
       0,
     );
 
-    // 5. WebGL canvas smoothly fades out from 1.25vh -> 1.75vh revealing warm peach content
-    const opacity = 1 - clamp((fn - 1.25) / 0.5, 0, 1);
+    // 5. WebGL canvas smoothly fades out from 1.15vh -> 1.93vh while transparent <main> glides over it
+    const fadeT = clamp((fn - 1.15) / 0.78, 0, 1);
+    const opacity = Math.pow(1 - fadeT, 1.35);
     if (Math.abs(opacity - lastCanvasOpacity) > 0.002) {
       lastCanvasOpacity = opacity;
       canvas.style.opacity = opacity.toFixed(3);
