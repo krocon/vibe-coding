@@ -59,8 +59,6 @@
   --media-shadow-hover-color-dark: rgba(0, 0, 0, 0.78);
   --media-shadow-tight-light: rgba(30, 34, 48, 0.14);
   --media-shadow-tight-dark: rgba(0, 0, 0, 0.42);
-  --portrait-shadow-color-light: rgba(30, 34, 48, 0.26);
-  --portrait-shadow-color-dark: rgba(0, 0, 0, 0.7);
   --menu-btn-shadow-light: rgba(24, 30, 44, 0.28);
   --menu-btn-shadow-dark: rgba(0, 0, 0, 0.55);
   --scrollbar-track-light: #f3ead6;
@@ -106,7 +104,6 @@
   --media-shadow-color: light-dark(var(--media-shadow-color-light), var(--media-shadow-color-dark));
   --media-shadow-hover-color: light-dark(var(--media-shadow-hover-color-light), var(--media-shadow-hover-color-dark));
   --media-shadow-tight: light-dark(var(--media-shadow-tight-light), var(--media-shadow-tight-dark));
-  --portrait-shadow-color: light-dark(var(--portrait-shadow-color-light), var(--portrait-shadow-color-dark));
   --menu-btn-shadow: light-dark(var(--menu-btn-shadow-light), var(--menu-btn-shadow-dark));
   --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
   --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
@@ -150,7 +147,6 @@ html[data-phosphor='amber'] {
   --media-shadow-color-dark: rgba(0, 0, 0, 0.62);
   --media-shadow-hover-color-dark: rgba(0, 0, 0, 0.78);
   --media-shadow-tight-dark: rgba(0, 0, 0, 0.42);
-  --portrait-shadow-color-dark: rgba(0, 0, 0, 0.7);
   --menu-btn-shadow-dark: rgba(0, 0, 0, 0.55);
   --scrollbar-track-dark: #171411;
   --scrollbar-thumb-dark: #d99438;
@@ -581,18 +577,13 @@ body.menu-open .nav-left .btn,
   gap: 6px;
 }
 
-/* Non-color branching for theme toggle options & adaptive About portrait (works even without JS!) */
-.theme-opt-to-light,
-.portrait-dark {
+/* Non-color branching for theme toggle options (works even without JS!) */
+.theme-opt-to-light {
   display: none;
 }
 
 .theme-opt-to-dark {
   display: inline-flex;
-}
-
-.portrait-light {
-  display: block;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -601,12 +592,7 @@ body.menu-open .nav-left .btn,
       display: inline-flex;
     }
 
-    .portrait-dark {
-      display: block;
-    }
-
-    .theme-opt-to-dark,
-    .portrait-light {
+    .theme-opt-to-dark {
       display: none;
     }
   }
@@ -617,12 +603,7 @@ body.menu-open .nav-left .btn,
     display: inline-flex;
   }
 
-  .portrait-dark {
-    display: block;
-  }
-
-  .theme-opt-to-dark,
-  .portrait-light {
+  .theme-opt-to-dark {
     display: none;
   }
 }
@@ -799,51 +780,10 @@ main {
 }
 
 /* ==========================================================================
-   About Section (Portrait + Bio + Retro Facts)
+   About Section (Bio + Retro Facts)
    ========================================================================== */
-.about-intro {
+.about-copy {
   width: var(--col-text);
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-
-@media (max-width: 680px) {
-  .about-intro {
-    grid-template-columns: 1fr;
-    justify-items: center;
-  }
-}
-
-.portrait-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.portrait-frame {
-  position: relative;
-  display: block;
-  width: 220px;
-  padding: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  overflow: visible;
-}
-
-.portrait-frame img {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 26px var(--portrait-shadow-color));
-}
-
-/* Align cream-sweater bust cleanly with top of bio copy (compensates top headroom in 512×512 bust) */
-.portrait-frame .portrait-light {
-  margin-top: -34px;
-  filter: drop-shadow(0 8px 18px rgba(30, 34, 48, 0.16));
 }
 
 .about-copy p {
