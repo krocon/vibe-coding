@@ -1,0 +1,23 @@
+{
+  "name": "krocon-vibe-coding",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dr. Marc Kronberg — Vibe-Coding Portfolio mit interaktivem 3D Apple //c",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.2.5",
+    "@fontsource/press-start-2p": "^5.2.5",
+    "@fontsource/silkscreen": "^5.2.5",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

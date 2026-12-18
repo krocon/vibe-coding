@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Screenshot Commander app icon: the selection frame of a screenshot around a
+       highlighter. Dark body like the sibling apps. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a303b"/>
+      <stop offset="1" stop-color="#12151a"/>
+    </linearGradient>
+  </defs>
+  <!-- macOS grid: body 824 px, radius 185.4 -->
+  <rect x="100" y="100" width="824" height="824" rx="185.4" fill="url(#bg)"/>
+  <rect x="103" y="103" width="818" height="818" rx="182.4" fill="none" stroke="#3a424f" stroke-width="6"/>
+
+  <!-- the selection frame of a screenshot -->
+  <g fill="none" stroke="#5aa2f7" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M216 346V260a44 44 0 0 1 44 -44H346"/>
+    <path d="M678 216H764a44 44 0 0 1 44 44V346"/>
+    <path d="M346 808H260a44 44 0 0 1 -44 -44V678"/>
+    <path d="M808 678V764a44 44 0 0 1 -44 44H678"/>
+  </g>
+
+  <!-- the marker, centred in the frame -->
+  <g transform="translate(327 725) rotate(45) scale(1.08)">
+    <path d="M-36 -104H36V-70L-36 2Z" fill="#E3A700"/>
+    <path d="M-36 -104H36L66 -186H-66Z" fill="#E6EAF0"/>
+    <path d="M-66 -186H66V-440a30 30 0 0 0 -30 -30H-36a30 30 0 0 0 -30 30Z" fill="#FACC15"/>
+    <path d="M-66 -378H66V-440a30 30 0 0 0 -30 -30H-36a30 30 0 0 0 -30 30Z" fill="#EAB308"/>
+    <rect x="-34" y="-350" width="20" height="130" rx="10" fill="#FEF08A"/>
+  </g>
+</svg>

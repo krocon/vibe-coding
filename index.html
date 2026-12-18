@@ -1,0 +1,350 @@
+<!doctype html>
+<!-- Hommage an https://edh.dev/ -->
+<html lang="de" data-scroll="false" data-phosphor="green">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#111114" />
+    <title>Dr. Marc Kronberg — Vibe-Coding Portfolio (Apple //c)</title>
+    <meta
+      name="description"
+      content="Interaktives Retro-Apple-IIc-Portfolio für alle 21 Open-Source Vibe-Coding-Apps von Dr. Marc Kronberg (krocon.de): Dev Commander, Tool Commander, editlicious, Talk Typer, Sonic Lab u.v.m."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Dr. Marc Kronberg — Vibe-Coding Portfolio" />
+    <meta
+      property="og:description"
+      content="21 MIT-lizenzierte Desktop- & Web-Apps gebaut mit Rust, Tauri 2, Angular 22 und Coding Agents — präsentiert auf einem interaktiven 3D Apple //c."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link visually-hidden" href="#about">Direkt zum Inhalt springen</a>
+
+    <!-- Progressive-enhancement CSS scroll-driven progress bar -->
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <!-- Retro loading overlay -->
+    <div id="loading" role="status" aria-live="polite">
+      <div class="loading-inner">
+        <p class="loading-brand">APPLE //c · KROCON-OS 2.6</p>
+        <p id="loading-items">Initialisiere System …</p>
+        <div id="loading-bar" aria-hidden="true">
+          <div id="loading-bar-progress"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fixed Navigation (left pixel buttons + top-right CRT controls) -->
+    <header class="site-nav-wrap">
+      <nav class="top-nav" aria-label="Hauptnavigation">
+        <div class="nav-left">
+          <button
+            type="button"
+            id="menu-toggle"
+            class="btn icon-btn"
+            aria-label="Menü öffnen"
+            aria-expanded="false"
+            aria-controls="menu-drawer"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <a class="btn icon-btn" href="https://github.com/krocon" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profil von Marc Kronberg">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z" />
+            </svg>
+          </a>
+
+          <a class="btn icon-btn" href="https://www.youtube.com/@MarcKronberg" target="_blank" rel="noopener noreferrer" aria-label="YouTube Kanal von Marc Kronberg">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
+            </svg>
+          </a>
+
+          <a class="btn icon-btn" href="https://www.xing.com/profile/Marc_Kronberg" target="_blank" rel="noopener noreferrer" aria-label="Xing Profil von Marc Kronberg">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+              <path d="M18.19 2c-.43 0-.69.27-.86.6L10.9 14.01l4.11 7.42c.16.3.45.57.87.57h2.85c.26 0 .45-.1.54-.27.09-.18.08-.4-.04-.63l-4.08-7.07 6.38-11.15c.13-.23.14-.46.04-.62-.09-.17-.28-.26-.53-.26h-2.85ZM5.7 6.84c-.25 0-.45.1-.55.26-.09.17-.08.39.04.62l2.14 3.7-3.36 5.93c-.12.22-.13.45-.04.61.1.17.29.27.54.27h2.85c.43 0 .7-.28.87-.59l3.4-6.21-2.17-3.99c-.17-.32-.44-.6-.87-.6H5.7Z" />
+            </svg>
+          </a>
+
+          <a class="btn text-btn" href="https://krocon.de/" target="_blank" rel="noopener noreferrer">
+            krocon.de
+          </a>
+        </div>
+
+        <div class="nav-right">
+          <button type="button" id="phosphor-toggle" class="btn text-btn crt-ctrl" aria-label="CRT-Phosphorfarbe umschalten">
+            CRT: Grün
+          </button>
+          <button type="button" id="face-toggle" class="btn text-btn crt-ctrl" aria-label="Portrait auf dem CRT wechseln">
+            Kopf 1/3
+          </button>
+          <button type="button" id="motion-toggle" class="btn text-btn crt-ctrl">
+            Pause
+          </button>
+        </div>
+      </nav>
+
+      <!-- Full-height Slide-In Menu Drawer -->
+      <div id="menu-drawer" class="menu-body" aria-hidden="true">
+        <ul class="menu-links">
+          <li><a href="#top" data-menu-link>Start //c</a></li>
+          <li><a href="#about" data-menu-link>Über mich</a></li>
+          <li><a href="#projects" data-menu-link>Vibe-Apps</a></li>
+          <li><a href="#contact" data-menu-link>Kontakt</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- Hidden accessible input feeding the live Apple //c CRT terminal -->
+    <textarea
+      id="terminal-input"
+      class="sr-terminal-input"
+      aria-label="Interaktives Apple IIc Terminal. Tippe help für alle Befehle."
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+    ></textarea>
+
+    <!-- Fixed 3D Apple //c WebGL Canvas (scroll choreography 0vh -> 1.75vh) -->
+    <canvas
+      id="webgl"
+      class="webgl"
+      aria-label="Interaktiver 3D Apple IIc Computer mit leuchtendem CRT-Bildschirm und Marc Kronbergs Portrait"
+    ></canvas>
+
+    <!-- Static Hero Fallback behind Canvas (hidden once WebGL initializes) -->
+    <div id="hero-backup" aria-hidden="true">
+      <div class="hero-backup-card">
+        <p>Hallo, ich bin</p>
+        <p class="hero-backup-name">Marc Kronberg</p>
+        <p>Frontend-Architekt · Vibe-Coder · 21 Open-Source Apps</p>
+      </div>
+    </div>
+
+    <!-- Scroll & Terminal Hint Pill at Bottom of Hero -->
+    <div id="tip-scroll" aria-hidden="true">
+      <button type="button" id="tip-terminal-btn" class="tip-chip" tabindex="-1">
+        „help“ tippen
+      </button>
+      <a href="#about" class="tip-chip" tabindex="-1">Scrollen ↓</a>
+    </div>
+
+    <!-- Main Editorial Content (starts cleanly at margin-top: 200vh) -->
+    <main id="top">
+      <section id="about" class="content-section" aria-labelledby="about-heading">
+        <h1 id="about-heading" class="heading-badge heading-xl">Hallo!</h1>
+
+        <div class="about-intro">
+          <div class="portrait-stage">
+            <div class="portrait-frame">
+              <img
+                id="about-portrait-img"
+                src="./images/marc/marc-portrait-dunkelblau.webp"
+                alt="Marc Kronberg lächelnd im dunkelblauen Strickpullover"
+                width="600"
+                height="568"
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+          </div>
+
+          <div class="about-copy">
+            <p>
+              Ich bin <strong>Marc Kronberg</strong>, promovierter Naturwissenschaftler (Dr. rer. nat.),
+              <strong>Software-Architekt und GUI-Experte</strong> mit Leidenschaft für durchdachte Software und
+              exzellente Benutzeroberflächen. Seit 1989 entwickle ich Software, seit 2002 selbstständig, mit einem
+              besonderen Fokus auf moderne Frontend-Architekturen, anspruchsvolle UI-Konzepte und innovative
+              Softwarelösungen. Ich lebe in Königstein im Taunus.
+            </p>
+            <p>
+              Neben meiner Enterprise-Beratung (Banking, Bahn, Energie, Telekommunikation) und meiner
+              Open-Source-Tabellenkomponente
+              <a href="https://gui.expert/" target="_blank" rel="noopener noreferrer">GUI Expert Table</a>
+              (<a href="https://www.youtube.com/shorts/hyq-PCTmPM0" target="_blank" rel="noopener noreferrer" aria-label="Promo-Video zu GUI Expert Table auf YouTube ansehen">▶ Promo-Video ↗</a>)
+              entstehen hier meine <strong>Vibe-Coding-Apps</strong>: schnelle, lokale Desktop- und
+              Web-Werkzeuge, gebaut mit Coding Agents (Claude, Cursor, Antigravity, GitHub Copilot) —
+              wobei Architektur, UX und Qualitätssicherung konsequent in meiner Hand bleiben.
+            </p>
+            <p>
+              Fast alle Desktop-Apps setzen auf <strong>Rust + Tauri 2 + Angular 22 (zoneless)</strong>,
+              laufen ohne Cloud-Zwang nativ auf macOS, Windows und Linux und stehen vollständig unter
+              <strong>MIT-Lizenz</strong>.
+            </p>
+          </div>
+        </div>
+
+        <dl class="facts-strip">
+          <div class="fact-box">
+            <dt>Vibe-Coded Apps</dt>
+            <dd>21 Projekte</dd>
+          </div>
+          <div class="fact-box">
+            <dt>Lieblings-Stack</dt>
+            <dd>Rust · Tauri</dd>
+          </div>
+          <div class="fact-box">
+            <dt>Lizenz</dt>
+            <dd>100 % MIT OSS</dd>
+          </div>
+          <div class="fact-box">
+            <dt>EDV-Erfahrung</dt>
+            <dd>Seit 1989</dd>
+          </div>
+        </dl>
+      </section>
+
+      <hr class="section-divider" />
+
+      <section id="projects" class="content-section" aria-labelledby="projects-heading">
+        <div class="projects-header">
+          <h2 id="projects-heading" class="heading-badge heading-xl">Vibe-Coded Apps</h2>
+
+          <p class="projects-lead">
+            Alle Apps aus meiner lokalen Werkstatt — von der eigenen Rust-IDE über die komplette
+            Commander-Suite bis zu lokalen KI-, Audio- und Entwickler-Tools.
+          </p>
+
+          <!-- Category Filter Bar -->
+          <div class="filter-bar" role="group" aria-label="Apps nach Kategorie filtern">
+            <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">
+              Alle (21)
+            </button>
+            <button type="button" class="filter-btn" data-filter="commander" aria-pressed="false">
+              Commander Suite (11)
+            </button>
+            <button type="button" class="filter-btn" data-filter="audio-creative" aria-pressed="false">
+              Audio &amp; Kreativ (5)
+            </button>
+            <button type="button" class="filter-btn" data-filter="dev-web" aria-pressed="false">
+              Dev &amp; Web Labs (5)
+            </button>
+            <button type="button" class="filter-btn" data-filter="video" aria-pressed="false">
+              ▶ Mit Promo-Video (9)
+            </button>
+          </div>
+
+          <p id="filter-status" class="filter-status" aria-live="polite">
+            Zeige alle 21 Vibe-Coding-Apps
+          </p>
+        </div>
+
+        <div id="apps-list" class="apps-list"></div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <section id="contact" class="content-section contact-section" aria-labelledby="contact-heading">
+        <h2 id="contact-heading" class="heading-badge heading-xl">Kontakt</h2>
+
+        <p class="contact-lead">
+          Fragen zu den Apps, Ideen für ein Projekt oder Lust auf Austausch über Frontend-Architektur
+          &amp; Vibe-Coding? Ich freue mich auf deine Nachricht!
+        </p>
+
+        <div class="contact-actions">
+          <a class="btn action-btn" href="mailto:krocon@gmail.com?subject=Vibe-Coding%20Portfolio">
+            krocon@gmail.com
+          </a>
+          <a class="btn action-btn" href="tel:+4915120129999">
+            0151 2012 9999
+          </a>
+          <a class="btn action-btn" href="https://krocon.de/" target="_blank" rel="noopener noreferrer">
+            krocon.de ↗
+          </a>
+          <a class="btn action-btn" href="https://github.com/krocon" target="_blank" rel="noopener noreferrer">
+            GitHub @krocon ↗
+          </a>
+          <a class="btn action-btn" href="https://www.youtube.com/@MarcKronberg" target="_blank" rel="noopener noreferrer">
+            YouTube ↗
+          </a>
+          <a class="btn action-btn" href="https://www.youtube.com/@MarcKronberg/shorts" target="_blank" rel="noopener noreferrer">
+            ▶ Promo-Shorts (11) ↗
+          </a>
+          <a class="btn action-btn" href="https://www.xing.com/profile/Marc_Kronberg" target="_blank" rel="noopener noreferrer">
+            Xing ↗
+          </a>
+          <a class="btn action-btn" href="https://krocon.de/download/Kronberg_Marc.pdf" target="_blank" rel="noopener noreferrer">
+            CV (PDF) ↗
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <hr class="section-divider" />
+
+    <footer class="site-footer">
+      <p>Dr. Marc Kronberg · Herrnwaldstr. 11 · 61462 Königstein im Taunus</p>
+      <p>
+        3D-Computer inspiriert vom Apple //c (1984), Layout inspiriert von
+        <a href="https://edh.dev" target="_blank" rel="noopener noreferrer">https://edh.dev</a>
+      </p>
+      <p class="footer-actions">
+        <button type="button" id="open-legal-btn" class="link-btn">Impressum &amp; Datenschutz</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" id="back-to-top-btn" class="link-btn">Zurück zum Apple //c ↑</button>
+      </p>
+      <p class="footer-copy">© 2026 Dr. Marc Kronberg · Alle vorgestellten Apps unter MIT-Lizenz.</p>
+    </footer>
+
+    <!-- Native Modal Dialog: Screenshot Lightbox -->
+    <dialog id="lightbox" class="retro-dialog" closedby="any" aria-labelledby="lightbox-title">
+      <div class="dialog-header">
+        <h1 id="lightbox-title" class="dialog-title">App Vorschau</h1>
+        <form method="dialog">
+          <button type="submit" class="btn text-btn" autofocus>Schließen [Esc]</button>
+        </form>
+      </div>
+      <figure class="lightbox-figure">
+        <img id="lightbox-img" src="" alt="" />
+        <figcaption id="lightbox-caption"></figcaption>
+      </figure>
+      <div id="lightbox-links" class="dialog-links"></div>
+    </dialog>
+
+    <!-- Native Modal Dialog: Impressum & DSGVO Datenschutz -->
+    <dialog id="legal-dialog" class="retro-dialog legal-dialog" closedby="any" aria-labelledby="legal-title">
+      <div class="dialog-header">
+        <h1 id="legal-title" class="dialog-title">Impressum &amp; Datenschutz</h1>
+        <form method="dialog">
+          <button type="submit" class="btn text-btn" autofocus>Schließen [Esc]</button>
+        </form>
+      </div>
+      <div class="legal-body">
+        <h2>Angaben gemäß § 5 DDG / Verantwortlicher</h2>
+        <p>
+          Dr. Marc Kronberg<br />
+          Herrnwaldstr. 11<br />
+          61462 Königstein im Taunus<br />
+          Deutschland
+        </p>
+        <p>
+          Telefon: <a href="tel:+4915120129999">0151 2012 9999</a><br />
+          E-Mail: <a href="mailto:krocon@gmail.com">krocon@gmail.com</a>
+        </p>
+
+        <h2>Datenschutzhinweis (DSGVO)</h2>
+        <p>
+          Diese Website arbeitet ohne Cookies, ohne Analyse-Tracker und ohne externe Schriftarten-CDNs.
+          Alle verwendeten Schriftarten, Grafiken und 3D-Shader werden vollständig lokal ausgeliefert.
+        </p>
+        <p>
+          Externe Plattformen (GitHub, YouTube, Xing, krocon.de) sind ausschließlich als normale Links
+          eingebunden — eine Datenübertragung findet erst statt, wenn du einen Link aktiv anklickst.
+        </p>
+        <p>
+          Die vollständige Datenschutzerklärung findest du unter
+          <a href="https://krocon.de/#imprint" target="_blank" rel="noopener noreferrer">krocon.de/#imprint</a>.
+        </p>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
