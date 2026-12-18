@@ -280,9 +280,9 @@ const CRT_SCREEN_FRAG = /* glsl */ `
     color *= clamp(vignette + 0.24, 0.52, 1.05);
 
     // Soft glass specular reflection (like edh.dev's top-right curved glass reflection)
-    float diagGlare = smoothstep(0.45, 1.35, uv.x * 0.72 + uv.y * 0.68) * 0.065;
-    float fresnel = pow(1.0 - max(dot(normalize(vNormalView), normalize(vViewPos)), 0.0), 3.0) * 0.08;
-    color += vec3(0.96, 0.92, 0.84) * (diagGlare + fresnel);
+    float diagGlare = smoothstep(0.38, 1.28, uv.x * 0.72 + uv.y * 0.72) * 0.095;
+    float fresnel = pow(1.0 - max(dot(normalize(vNormalView), normalize(vViewPos)), 0.0), 2.8) * 0.13;
+    color += vec3(1.0, 0.96, 0.90) * (diagGlare + fresnel);
 
     // Crisp outer dark CRT bezel edge
     color = mix(vec3(0.03, 0.035, 0.03), color, bezelMask);
@@ -291,7 +291,10 @@ const CRT_SCREEN_FRAG = /* glsl */ `
   }
 `;
 
-export function createCRTPipeline(initialBustTexture: THREE.Texture): CRTPipeline {
+export function createCRTPipeline(
+  initialBustTexture: THREE.Texture,
+  initialMode: PhosphorMode = 'green',
+): CRTPipeline {
   const rtWidth = 1024;
   const rtHeight = 768;
 
@@ -370,10 +373,10 @@ export function createCRTPipeline(initialBustTexture: THREE.Texture): CRTPipelin
   lagScene.add(new THREE.Mesh(lagGeo, lagMat));
 
   // Final CRT surface material placed onto the 3D Apple Monitor IIc screen
-  let currentMode: PhosphorMode = 'green';
-  const targetCore = PHOSPHOR_PALETTES.green.core.clone();
-  const targetMid = PHOSPHOR_PALETTES.green.mid.clone();
-  const targetBg = PHOSPHOR_PALETTES.green.bg.clone();
+  let currentMode: PhosphorMode = initialMode;
+  const targetCore = PHOSPHOR_PALETTES[initialMode].core.clone();
+  const targetMid = PHOSPHOR_PALETTES[initialMode].mid.clone();
+  const targetBg = PHOSPHOR_PALETTES[initialMode].bg.clone();
 
   const screenMaterial = new THREE.ShaderMaterial({
     vertexShader: CRT_SCREEN_VERT,
@@ -383,9 +386,9 @@ export function createCRTPipeline(initialBustTexture: THREE.Texture): CRTPipelin
       uTime: { value: 0 },
       uBulge: { value: 0.55 },
       uReducedMotion: { value: 0 },
-      uPhosphorCore: { value: PHOSPHOR_PALETTES.green.core.clone() },
-      uPhosphorMid: { value: PHOSPHOR_PALETTES.green.mid.clone() },
-      uTubeBg: { value: PHOSPHOR_PALETTES.green.bg.clone() },
+      uPhosphorCore: { value: PHOSPHOR_PALETTES[initialMode].core.clone() },
+      uPhosphorMid: { value: PHOSPHOR_PALETTES[initialMode].mid.clone() },
+      uTubeBg: { value: PHOSPHOR_PALETTES[initialMode].bg.clone() },
     },
   });
 
@@ -413,10 +416,11 @@ export function createCRTPipeline(initialBustTexture: THREE.Texture): CRTPipelin
     },
     getPhosphorMode: () => currentMode,
     render: (renderer, elapsed, mouseX, mouseY, reducedMotion) => {
-      // Smoothly transition phosphor colors between Apple IIc Green and Amber
-      (screenMaterial.uniforms.uPhosphorCore.value as THREE.Color).lerp(targetCore, 0.12);
-      (screenMaterial.uniforms.uPhosphorMid.value as THREE.Color).lerp(targetMid, 0.12);
-      (screenMaterial.uniforms.uTubeBg.value as THREE.Color).lerp(targetBg, 0.12);
+      // Smoothly transition phosphor colors between Apple IIc Green and Amber (instant when paused/reduced)
+      const phosphorBlend = reducedMotion ? 1.0 : 0.12;
+      (screenMaterial.uniforms.uPhosphorCore.value as THREE.Color).lerp(targetCore, phosphorBlend);
+      (screenMaterial.uniforms.uPhosphorMid.value as THREE.Color).lerp(targetMid, phosphorBlend);
+      (screenMaterial.uniforms.uTubeBg.value as THREE.Color).lerp(targetBg, phosphorBlend);
 
       // Smooth fade for Marc's 3D bust when switching between Home and full-screen Terminal
       bustCurrentOpacity += (bustTargetOpacity - bustCurrentOpacity) * 0.14;

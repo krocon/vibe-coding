@@ -12,6 +12,7 @@ export interface RetroStageOptions {
   canvas: HTMLCanvasElement;
   textarea: HTMLTextAreaElement;
   initialColorScheme?: ColorScheme;
+  initialPhosphor?: PhosphorMode;
   onLoadProgress: (loaded: number, total: number, label: string) => void;
   onLoadComplete: () => void;
   onOpenApp: (slug: string) => void;
@@ -21,6 +22,7 @@ export interface RetroStageOptions {
 
 export interface RetroStageController {
   togglePhosphor: () => PhosphorMode;
+  setPhosphorMode: (mode: PhosphorMode) => void;
   setColorScheme: (scheme: ColorScheme) => void;
   cycleFace: () => number;
   setPaused: (paused: boolean) => void;
@@ -98,38 +100,44 @@ export async function initRetroStage(opts: RetroStageOptions): Promise<RetroStag
 
   const scene = new THREE.Scene();
   scene.background = null;
-  const envTex = createStudioEnvironment(renderer);
-  scene.environment = envTex;
+  const darkEnvTex = createStudioEnvironment(renderer, 'dark');
+  const lightEnvTex = createStudioEnvironment(renderer, 'light');
+  scene.environment = opts.initialColorScheme === 'light' ? lightEnvTex : darkEnvTex;
 
   const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 60);
   camera.position.set(0, 0, 3.6);
 
-  // Sculptural dark-studio three-point lighting + subtle CRT phosphor bounce onto the Apple //c keyboard!
+  // Sculptural studio three-point lighting + warm floor up-bounce + subtle CRT phosphor spill!
   const hemiLight = new THREE.HemisphereLight('#f2f8f3', '#16281c', 0.95);
   scene.add(hemiLight);
 
   const keyLight = new THREE.DirectionalLight('#fffdf8', 1.78);
-  keyLight.position.set(5.2, 9.4, 6.6);
+  keyLight.position.set(0.6, 11.8, 3.0);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.camera.near = 1;
   keyLight.shadow.camera.far = 26;
-  keyLight.shadow.camera.left = -6.5;
-  keyLight.shadow.camera.right = 6.5;
-  keyLight.shadow.camera.top = 6.5;
-  keyLight.shadow.camera.bottom = -6.5;
-  keyLight.shadow.bias = -0.0004;
-  keyLight.shadow.normalBias = 0.025;
-  keyLight.shadow.radius = 3.2;
+  keyLight.shadow.camera.left = -5.4;
+  keyLight.shadow.camera.right = 5.4;
+  keyLight.shadow.camera.top = 5.4;
+  keyLight.shadow.camera.bottom = -5.4;
+  keyLight.shadow.bias = -0.0003;
+  keyLight.shadow.normalBias = 0.018;
+  keyLight.shadow.radius = 4.0;
   scene.add(keyLight);
 
   const fillLight = new THREE.DirectionalLight('#d6e5d9', 0.68);
-  fillLight.position.set(-7.0, 4.2, 5.0);
+  fillLight.position.set(-7.0, 5.4, 5.8);
   scene.add(fillLight);
 
   const rimLight = new THREE.DirectionalLight('#e4ffea', 0.78);
   rimLight.position.set(1.2, 6.0, -7.8);
   scene.add(rimLight);
+
+  // Warm studio floor up-bounce catching lower bevels & monitor chin (edh.dev studio glow!)
+  const bounceLight = new THREE.DirectionalLight('#f8bc84', 0.12);
+  bounceLight.position.set(1.4, -6.2, 3.8);
+  scene.add(bounceLight);
 
   // Subtle CRT phosphor spill illuminating the Apple //c top vents & keys beneath the monitor
   const crtSpillLight = new THREE.PointLight('#4dff73', 0.75, 9.0, 1.9);
@@ -138,38 +146,58 @@ export async function initRetroStage(opts: RetroStageOptions): Promise<RetroStag
 
   // Build CRT shader pipeline & 3D Apple IIc rig
   let currentFaceIdx = 0;
-  const crtPipeline: CRTPipeline = createCRTPipeline(bustTextures[0]);
+  const initialScheme: ColorScheme = opts.initialColorScheme ?? 'dark';
+  const initialPhosphor: PhosphorMode =
+    opts.initialPhosphor ?? (initialScheme === 'light' ? 'amber' : 'green');
+  const crtPipeline: CRTPipeline = createCRTPipeline(bustTextures[0], initialPhosphor);
   const appleRig: AppleIIcRig = buildAppleIIcModel(crtPipeline.screenMaterial);
   scene.add(appleRig.root);
   report('Apple //c 3D-Modell aufgebaut');
 
+  const applyPhosphorMode = (mode: PhosphorMode, notify = true) => {
+    crtPipeline.setPhosphorMode(mode);
+    appleRig.setPhosphorTint(mode);
+    crtSpillLight.color.set(mode === 'green' ? '#4dff73' : '#ffaa38');
+    if (notify) {
+      opts.onPhosphorUpdate(mode);
+    }
+  };
+  applyPhosphorMode(initialPhosphor, true);
+
   const applyStageLighting = (scheme: ColorScheme) => {
     appleRig.setColorScheme(scheme);
+    scene.environment = scheme === 'light' ? lightEnvTex : darkEnvTex;
     if (scheme === 'light') {
-      hemiLight.color.set('#f5f7f5');
-      hemiLight.groundColor.set('#9ba49d');
-      hemiLight.intensity = 0.86;
-      keyLight.intensity = 1.62;
-      fillLight.color.set('#d2dcd5');
-      fillLight.intensity = 0.56;
-      rimLight.color.set('#dce5de');
-      rimLight.intensity = 0.42;
-      crtSpillLight.intensity = 0.4;
-      renderer.toneMappingExposure = 0.97;
+      hemiLight.color.set('#f8f4ef');
+      hemiLight.groundColor.set('#c4743f');
+      hemiLight.intensity = 0.54;
+      keyLight.color.set('#fffbf2');
+      keyLight.intensity = 1.32;
+      fillLight.color.set('#ecdac8');
+      fillLight.intensity = 0.32;
+      rimLight.color.set('#ffebd6');
+      rimLight.intensity = 0.5;
+      bounceLight.color.set('#f5924a');
+      bounceLight.intensity = 0.82;
+      crtSpillLight.intensity = 0.32;
+      renderer.toneMappingExposure = 0.95;
     } else {
       hemiLight.color.set('#f2f8f3');
       hemiLight.groundColor.set('#16281c');
       hemiLight.intensity = 0.95;
+      keyLight.color.set('#fffdf8');
       keyLight.intensity = 1.78;
       fillLight.color.set('#d6e5d9');
-      fillLight.intensity = 0.68;
+      fillLight.intensity = 0.74;
       rimLight.color.set('#e4ffea');
-      rimLight.intensity = 0.78;
+      rimLight.intensity = 0.82;
+      bounceLight.color.set('#365242');
+      bounceLight.intensity = 0.14;
       crtSpillLight.intensity = 0.75;
       renderer.toneMappingExposure = 1.06;
     }
   };
-  applyStageLighting(opts.initialColorScheme ?? 'dark');
+  applyStageLighting(initialScheme);
 
   // Interactive Apple IIc terminal controller
   let diskActivity = 0;
@@ -180,10 +208,7 @@ export async function initRetroStage(opts: RetroStageOptions): Promise<RetroStag
       crtPipeline.setBustVisible(isHome);
     },
     onPhosphorChange: (mode) => {
-      crtPipeline.setPhosphorMode(mode);
-      appleRig.setPhosphorTint(mode);
-      crtSpillLight.color.set(mode === 'green' ? '#4dff73' : '#ffaa38');
-      opts.onPhosphorUpdate(mode);
+      applyPhosphorMode(mode, true);
     },
     onThemeChange: (mode) => {
       opts.onThemeChange?.(mode);
@@ -310,9 +335,9 @@ export async function initRetroStage(opts: RetroStageOptions): Promise<RetroStag
     const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
     const halfFovTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
     const horizFactor = 2 * halfFovTan * aspect;
-    // Ensure at least 3.72 world units wide fit at 0vh (full CRT + bezel) and 7.75 units at 1vh (full 3/4 Apple //c)
+    // Ensure at least 3.72 world units wide fit at 0vh (full CRT + bezel) and generous studio framing at 1vh
     const closeZ = Math.max(3.22, 3.72 / horizFactor);
-    const farZ = Math.max(10.6, 7.75 / horizFactor);
+    const farZ = Math.max(14.4, 10.6 / horizFactor);
     return { closeZ, farZ };
   };
 
@@ -342,22 +367,22 @@ export async function initRetroStage(opts: RetroStageOptions): Promise<RetroStag
 
     camera.position.set(
       smoothParallax.x * parallaxXRange,
-      smoothParallax.y * parallaxYRange + lerp(0.0, 1.38, smoothY),
+      smoothParallax.y * parallaxYRange + lerp(0.0, 1.32, smoothY),
       camZ,
     );
-    camera.lookAt(0, lerp(0, -0.52, smoothY), 0);
+    camera.lookAt(0, lerp(0, -0.58, smoothY), 0);
 
     // 4. Apple //c group shifts & rotates into iconic 3/4 view showing right-side floppy latch,
     //    Monitor //c ribbed rear cube, cantilevered C-stand & printed 63-key keyboard!
     const isPortrait = window.innerWidth < window.innerHeight;
     appleRig.root.position.set(
-      lerp(0, isPortrait ? 0.34 : -0.32, smoothY),
-      lerp(0, 1.24, smoothY),
+      lerp(0, isPortrait ? 0.26 : -0.18, smoothY),
+      lerp(0, 1.06, smoothY),
       lerp(0, -0.35, smoothY),
     );
     appleRig.root.rotation.set(
       lerp(0, 0.03, smoothY),
-      lerp(0, -0.21 * Math.PI, smoothY),
+      lerp(0, -0.19 * Math.PI, smoothY),
       0,
     );
 
@@ -457,12 +482,13 @@ export async function initRetroStage(opts: RetroStageOptions): Promise<RetroStag
   return {
     togglePhosphor: () => {
       const next: PhosphorMode = crtPipeline.getPhosphorMode() === 'green' ? 'amber' : 'green';
-      crtPipeline.setPhosphorMode(next);
-      appleRig.setPhosphorTint(next);
-      crtSpillLight.color.set(next === 'green' ? '#4dff73' : '#ffaa38');
-      opts.onPhosphorUpdate(next);
+      applyPhosphorMode(next, true);
       renderSingleFrame(performance.now());
       return next;
+    },
+    setPhosphorMode: (mode: PhosphorMode) => {
+      applyPhosphorMode(mode, true);
+      renderSingleFrame(performance.now());
     },
     setColorScheme: (scheme: ColorScheme) => {
       applyStageLighting(scheme);
@@ -502,7 +528,8 @@ export async function initRetroStage(opts: RetroStageOptions): Promise<RetroStag
       textarea.removeEventListener('keydown', onTextareaKeyDown);
       crtPipeline.dispose();
       appleRig.dispose();
-      envTex.dispose();
+      darkEnvTex.dispose();
+      lightEnvTex.dispose();
       bustTextures.forEach((t) => t.dispose());
       renderer.dispose();
     },

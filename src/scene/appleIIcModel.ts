@@ -35,59 +35,114 @@ function roundedRectShape(w: number, h: number, r: number): THREE.Shape {
 }
 
 /**
- * Generates a high-contrast dark-studio softbox Environment Map so Snow White
- * ABS plastic, brushed bevels, grey keycaps, and curved CRT glass look photorealistic.
+ * Generates a studio softbox Environment Map (Light warm-peach cyclorama or Dark studio)
+ * with HDR-bright overhead & side softboxes so Snow White ABS plastic, bevels, keycaps,
+ * and curved CRT glass catch crisp studio highlights and warm floor bounce reflections.
  */
-export function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
+export function createStudioEnvironment(
+  renderer: THREE.WebGLRenderer,
+  scheme: ColorScheme = 'dark',
+): THREE.Texture {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color('#09100b');
 
-  // Overhead wide diffused studio softbox
-  const topBox = new THREE.Mesh(
-    new THREE.PlaneGeometry(20, 18),
-    new THREE.MeshBasicMaterial({ color: '#f5f6f2', side: THREE.DoubleSide }),
-  );
-  topBox.position.set(0, 11, 2.5);
-  topBox.rotation.x = Math.PI / 2;
-  envScene.add(topBox);
+  if (scheme === 'light') {
+    // High-contrast warm peach-terracotta studio dome so bright softbox strips produce
+    // crisp visible white clearcoat reflections & warm peach underside bounce (edh.dev look!)
+    envScene.background = new THREE.Color('#a87d60');
 
-  // Front-left key strip softbox (gives crisp edge highlights on keyboard & monitor ribs)
-  const leftStrip = new THREE.Mesh(
-    new THREE.PlaneGeometry(14, 9),
-    new THREE.MeshBasicMaterial({ color: '#dbe3dc', side: THREE.DoubleSide }),
-  );
-  leftStrip.position.set(-11, 4.5, 5);
-  leftStrip.rotation.y = Math.PI / 2.2;
-  envScene.add(leftStrip);
+    // Crisp narrow overhead HDR studio softbox (creates gleaming white top bevel highlights)
+    const topBox = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 10),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(2.9, 2.86, 2.78), side: THREE.DoubleSide }),
+    );
+    topBox.position.set(-1.5, 11, 3.6);
+    topBox.rotation.x = Math.PI / 2;
+    envScene.add(topBox);
 
-  // Right rim strip softbox (separates Snow White right flank & floppy latch from dark space)
-  const rightStrip = new THREE.Mesh(
-    new THREE.PlaneGeometry(14, 9),
-    new THREE.MeshBasicMaterial({ color: '#e8efe9', side: THREE.DoubleSide }),
-  );
-  rightStrip.position.set(11, 4, 2);
-  rightStrip.rotation.y = -Math.PI / 2;
-  envScene.add(rightStrip);
+    // Tight high-intensity front-left specular softbox strip (gleaming highlight on left monitor curve & chassis!)
+    const leftStrip = new THREE.Mesh(
+      new THREE.PlaneGeometry(9, 10),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 3.32, 3.2), side: THREE.DoubleSide }),
+    );
+    leftStrip.position.set(-10.5, 5.8, 6.8);
+    leftStrip.rotation.y = Math.PI / 2.5;
+    envScene.add(leftStrip);
 
-  // Subtle top-back separation kicker
-  const backKicker = new THREE.Mesh(
-    new THREE.PlaneGeometry(16, 6),
-    new THREE.MeshBasicMaterial({ color: '#c4d4c7', side: THREE.DoubleSide }),
-  );
-  backKicker.position.set(0, 7, -10);
-  envScene.add(backKicker);
+    // Subtle secondary front-right specular accent strip (glint along right chamfer & floppy latch)
+    const rightStrip = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 7),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(2.1, 1.98, 1.85), side: THREE.DoubleSide }),
+    );
+    rightStrip.position.set(11.5, 5.0, 5.0);
+    rightStrip.rotation.y = -Math.PI / 2.3;
+    envScene.add(rightStrip);
 
-  // Dark subtle floor bounce
-  const floorCard = new THREE.Mesh(
-    new THREE.PlaneGeometry(26, 26),
-    new THREE.MeshBasicMaterial({ color: '#0f1b13', side: THREE.DoubleSide }),
-  );
-  floorCard.position.set(0, -8, 0);
-  floorCard.rotation.x = -Math.PI / 2;
-  envScene.add(floorCard);
+    // Darker studio back-side negative fill so Snow White bevels retain rich tonal depth
+    const backWall = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 14),
+      new THREE.MeshBasicMaterial({ color: '#7d5a44', side: THREE.DoubleSide }),
+    );
+    backWall.position.set(0, 4, -11);
+    envScene.add(backWall);
 
-  const envRT = pmrem.fromScene(envScene, 0.035);
+    // Rich sunlit peach floor bounce reflecting visibly onto lower bevels & monitor chin!
+    const floorCard = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.45, 0.88, 0.54), side: THREE.DoubleSide }),
+    );
+    floorCard.position.set(0, -6.8, 0);
+    floorCard.rotation.x = -Math.PI / 2;
+    envScene.add(floorCard);
+  } else {
+    envScene.background = new THREE.Color('#0c1219');
+
+    // Overhead wide diffused studio softbox
+    const topBox = new THREE.Mesh(
+      new THREE.PlaneGeometry(20, 18),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(2.1, 2.14, 2.1), side: THREE.DoubleSide }),
+    );
+    topBox.position.set(-1, 11, 2.8);
+    topBox.rotation.x = Math.PI / 2;
+    envScene.add(topBox);
+
+    // Front-left key strip softbox (gives crisp specular highlights on bezel, keyboard & monitor ribs)
+    const leftStrip = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 9),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.85, 1.9, 1.88), side: THREE.DoubleSide }),
+    );
+    leftStrip.position.set(-11, 5.2, 5.5);
+    leftStrip.rotation.y = Math.PI / 2.3;
+    envScene.add(leftStrip);
+
+    // Right rim strip softbox (separates Snow White right flank & floppy latch from dark space)
+    const rightStrip = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 9),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.55, 1.62, 1.6), side: THREE.DoubleSide }),
+    );
+    rightStrip.position.set(11, 4.2, 2.5);
+    rightStrip.rotation.y = -Math.PI / 2;
+    envScene.add(rightStrip);
+
+    // Subtle top-back separation kicker
+    const backKicker = new THREE.Mesh(
+      new THREE.PlaneGeometry(16, 6),
+      new THREE.MeshBasicMaterial({ color: '#c4d4c7', side: THREE.DoubleSide }),
+    );
+    backKicker.position.set(0, 7, -10);
+    envScene.add(backKicker);
+
+    // Dark subtle floor bounce
+    const floorCard = new THREE.Mesh(
+      new THREE.PlaneGeometry(26, 26),
+      new THREE.MeshBasicMaterial({ color: '#111d17', side: THREE.DoubleSide }),
+    );
+    floorCard.position.set(0, -8, 0);
+    floorCard.rotation.x = -Math.PI / 2;
+    envScene.add(floorCard);
+  }
+
+  const envRT = pmrem.fromScene(envScene, 0.032);
   pmrem.dispose();
   return envRT.texture;
 }
@@ -312,7 +367,8 @@ function createKeycapAtlasTexture(keys: Array<{ top?: string; main?: string; ico
 }
 
 /**
- * Subtle studio ambient floor pool + tight chassis contact shadow for dark or light cyclorama.
+ * Draws a crisp, exact-footprint rectangular contact AO shadow matching the Apple //c
+ * chassis & C-stand silhouette (tight dark crease right along the base edges, zero muddy blob!).
  */
 function createContactShadowTexture(scheme: ColorScheme): THREE.CanvasTexture {
   const size = 512;
@@ -322,47 +378,95 @@ function createContactShadowTexture(scheme: ColorScheme): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, size, size);
 
+  const drawRoundedBox = (x: number, y: number, w: number, h: number, r: number) => {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.closePath();
+  };
+
+  // Plane covers 6.8 (X) x 7.0 (Z), centered at (x=0, z=0.20).
+  // The Apple //c tilts 7.3° forward: front edge (Z = +2.48, Y = 82.6%) touches the floor cleanly,
+  // while the rear belly lifts 0.58 units off the floor onto the C-stand, so the footprint shadow
+  // is razor-tight at the front edge and gently tucked inward toward the elevated rear corners.
+  const drawChassisShadowPoly = (insetFront: number, insetSide: number, insetRear: number, r: number) => {
+    const leftF = size * 0.140 + insetSide;
+    const rightF = size * 0.860 - insetSide;
+    const frontY = size * 0.842 - insetFront;
+    const backY = size * 0.245 + insetRear;
+    const leftB = size * 0.185 + insetSide;
+    const rightB = size * 0.815 - insetSide;
+
+    ctx.beginPath();
+    ctx.moveTo(leftB + r, backY);
+    ctx.lineTo(rightB - r, backY);
+    ctx.quadraticCurveTo(rightB, backY, rightB + 2, backY + r);
+    ctx.lineTo(rightF, frontY - r);
+    ctx.quadraticCurveTo(rightF, frontY, rightF - r, frontY);
+    ctx.lineTo(leftF + r, frontY);
+    ctx.quadraticCurveTo(leftF, frontY, leftF, frontY - r);
+    ctx.lineTo(leftB - 2, backY + r);
+    ctx.quadraticCurveTo(leftB, backY, leftB + r, backY);
+    ctx.closePath();
+  };
+
+  const standW = size * 0.38;
+  const standH = size * 0.54;
+  const standX = (size - standW) * 0.5;
+  const standY = size * 0.105;
+
   if (scheme === 'dark') {
-    const glow = ctx.createRadialGradient(size * 0.5, size * 0.52, size * 0.14, size * 0.5, size * 0.52, size * 0.49);
-    glow.addColorStop(0, 'rgba(42, 130, 68, 0.16)');
-    glow.addColorStop(0.5, 'rgba(26, 84, 44, 0.08)');
-    glow.addColorStop(0.82, 'rgba(12, 38, 20, 0.025)');
+    const glow = ctx.createRadialGradient(size * 0.5, size * 0.52, size * 0.14, size * 0.5, size * 0.52, size * 0.48);
+    glow.addColorStop(0, 'rgba(42, 130, 68, 0.14)');
+    glow.addColorStop(0.55, 'rgba(22, 74, 38, 0.06)');
     glow.addColorStop(1, 'rgba(6, 10, 7, 0.0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, size, size);
 
     ctx.save();
-    ctx.scale(1.12, 0.94);
-    const ao = ctx.createRadialGradient(size * 0.446, size * 0.56, size * 0.04, size * 0.446, size * 0.56, size * 0.31);
-    ao.addColorStop(0, 'rgba(0, 0, 0, 0.88)');
-    ao.addColorStop(0.62, 'rgba(0, 0, 0, 0.46)');
-    ao.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
-    ctx.fillStyle = ao;
-    ctx.fillRect(0, 0, size, size);
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.86)';
+    drawRoundedBox(standX, standY, standW, standH, 14);
+    ctx.fill();
+    drawChassisShadowPoly(2, 2, 0, 16);
+    ctx.fill();
     ctx.restore();
   } else {
-    // Crisp daylight studio contact shadow grounding Snow White ABS on light cyclorama
+    // Pass 1: Soft tight warm-sienna ambient occlusion right under the overhang
     ctx.save();
-    ctx.scale(1.14, 0.96);
-    const softPool = ctx.createRadialGradient(
-      size * 0.44,
-      size * 0.55,
-      size * 0.05,
-      size * 0.44,
-      size * 0.55,
-      size * 0.39,
-    );
-    softPool.addColorStop(0, 'rgba(24, 30, 26, 0.38)');
-    softPool.addColorStop(0.45, 'rgba(24, 30, 26, 0.19)');
-    softPool.addColorStop(0.76, 'rgba(24, 30, 26, 0.06)');
-    softPool.addColorStop(1, 'rgba(24, 30, 26, 0.0)');
-    ctx.fillStyle = softPool;
-    ctx.fillRect(0, 0, size, size);
+    ctx.shadowColor = 'rgba(116, 52, 16, 0.44)';
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = 'rgba(116, 52, 16, 0.22)';
+    drawRoundedBox(standX + 4, standY + 4, standW - 8, standH - 8, 12);
+    ctx.fill();
+    drawChassisShadowPoly(3, 4, 8, 16);
+    ctx.fill();
+    ctx.restore();
+
+    // Pass 2: Crisp warm-chestnut under-bevel shadow tightly hugging the full chassis footprint
+    ctx.save();
+    ctx.shadowColor = 'rgba(82, 30, 7, 0.74)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = 'rgba(82, 30, 7, 0.62)';
+    drawRoundedBox(standX + 6, standY + 6, standW - 12, standH - 12, 10);
+    ctx.fill();
+    drawChassisShadowPoly(1, 3, 14, 14);
+    ctx.fill();
+    ctx.restore();
+
+    // Pass 3: Razor-tight dark espresso-sienna contact crease right along the resting front & side perimeter (edh.dev!)
+    ctx.save();
+    ctx.shadowColor = 'rgba(54, 16, 2, 0.96)';
+    ctx.shadowBlur = 4;
+    ctx.fillStyle = 'rgba(58, 18, 3, 0.90)';
+    drawChassisShadowPoly(-1, 2, 22, 12);
+    ctx.fill();
     ctx.restore();
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
   return tex;
 }
 
@@ -447,29 +551,30 @@ export function buildAppleIIcModel(crtMaterial: THREE.ShaderMaterial): AppleIIcR
   const iicLogoTex = track(createIIcLogoTexture());
   const controlStripTex = track(createControlStripTexture());
 
-  // Authentic Snow White ("Fog") ABS plastic — tactile matte satin with subtle clearcoat
+  // Authentic Snow White ("Fog") ABS plastic — tactile satin-gloss with studio clearcoat highlights
   const snowWhiteMat = track(
     new THREE.MeshPhysicalMaterial({
-      color: '#ece9df',
-      roughness: 0.42,
+      color: '#eae6dc',
+      roughness: 0.3,
       metalness: 0.02,
-      clearcoat: 0.09,
-      clearcoatRoughness: 0.45,
+      clearcoat: 0.64,
+      clearcoatRoughness: 0.14,
+      reflectivity: 0.82,
       bumpMap: grainTex,
-      bumpScale: 0.003,
-      envMapIntensity: 0.92,
+      bumpScale: 0.002,
+      envMapIntensity: 1.25,
     }),
   );
 
   // Subtle shaded Snow White for Monitor //c recessed rear ribs & stand steel finish
   const standMetalMat = track(
     new THREE.MeshPhysicalMaterial({
-      color: '#e2dfd5',
-      roughness: 0.36,
-      metalness: 0.14,
-      clearcoat: 0.14,
-      clearcoatRoughness: 0.35,
-      envMapIntensity: 0.95,
+      color: '#e5e2d8',
+      roughness: 0.26,
+      metalness: 0.18,
+      clearcoat: 0.48,
+      clearcoatRoughness: 0.18,
+      envMapIntensity: 1.3,
     }),
   );
 
@@ -485,10 +590,11 @@ export function buildAppleIIcModel(crtMaterial: THREE.ShaderMaterial): AppleIIcR
   const latchGreyMat = track(
     new THREE.MeshPhysicalMaterial({
       color: '#9b9d99',
-      roughness: 0.46,
+      roughness: 0.34,
       metalness: 0.04,
-      clearcoat: 0.06,
-      envMapIntensity: 0.75,
+      clearcoat: 0.32,
+      clearcoatRoughness: 0.24,
+      envMapIntensity: 1.1,
     }),
   );
 
@@ -719,11 +825,13 @@ export function buildAppleIIcModel(crtMaterial: THREE.ShaderMaterial): AppleIIcR
     new THREE.MeshPhysicalMaterial({
       color: '#ffffff',
       transparent: true,
-      opacity: 0.065,
-      roughness: 0.08,
+      opacity: 0.12,
+      roughness: 0.04,
       metalness: 0.0,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
+      clearcoatRoughness: 0.03,
+      reflectivity: 0.92,
+      envMapIntensity: 1.85,
       depthWrite: false,
     }),
   );
@@ -1119,10 +1227,11 @@ export function buildAppleIIcModel(crtMaterial: THREE.ShaderMaterial): AppleIIcR
   const printedKeyMat = track(
     new THREE.MeshPhysicalMaterial({
       map: atlas.texture,
-      roughness: 0.46,
+      roughness: 0.36,
       metalness: 0.02,
-      clearcoat: 0.05,
-      envMapIntensity: 0.72,
+      clearcoat: 0.26,
+      clearcoatRoughness: 0.26,
+      envMapIntensity: 1.05,
     }),
   );
 
@@ -1245,7 +1354,7 @@ export function buildAppleIIcModel(crtMaterial: THREE.ShaderMaterial): AppleIIcR
   rearGroup.add(rearPowerSwitch);
 
   // =========================================================================
-  // 4. STUDIO FLOOR AMBIENT HALO & CONTACT SHADOW PLANE
+  // 4. EXACT-FOOTPRINT CONTACT CREASE + REAL 3D CAST SHADOW FLOOR CATCHER
   // =========================================================================
   const darkShadowTex = track(createContactShadowTexture('dark'));
   const lightShadowTex = track(createContactShadowTexture('light'));
@@ -1257,10 +1366,25 @@ export function buildAppleIIcModel(crtMaterial: THREE.ShaderMaterial): AppleIIcR
       opacity: 0.94,
     }),
   );
-  const shadowPlane = new THREE.Mesh(track(new THREE.PlaneGeometry(11.4, 10.8)), shadowPlaneMat);
+  // Placed flush directly beneath the resting front belly & C-stand base (y = -4.04)
+  const shadowPlane = new THREE.Mesh(track(new THREE.PlaneGeometry(6.8, 7.0)), shadowPlaneMat);
   shadowPlane.rotation.x = -Math.PI / 2;
-  shadowPlane.position.set(0.05, -3.96, 0.15);
+  shadowPlane.position.set(0, -4.042, 0.2);
   root.add(shadowPlane);
+
+  // Real ShadowMaterial catcher receiving live 2048x2048 PCFSoft cast shadows from keyLight!
+  const floorCastShadowMat = track(
+    new THREE.ShadowMaterial({
+      color: new THREE.Color('#000000'),
+      opacity: 0.5,
+      depthWrite: false,
+    }),
+  );
+  const floorShadowCatcher = new THREE.Mesh(track(new THREE.PlaneGeometry(16, 16)), floorCastShadowMat);
+  floorShadowCatcher.rotation.x = -Math.PI / 2;
+  floorShadowCatcher.position.set(0, -4.048, 0.2);
+  floorShadowCatcher.receiveShadow = true;
+  root.add(floorShadowCatcher);
 
   return {
     root,
@@ -1282,8 +1406,17 @@ export function buildAppleIIcModel(crtMaterial: THREE.ShaderMaterial): AppleIIcR
     },
     setColorScheme: (scheme: ColorScheme) => {
       shadowPlaneMat.map = scheme === 'light' ? lightShadowTex : darkShadowTex;
-      shadowPlaneMat.opacity = scheme === 'light' ? 0.88 : 0.94;
+      shadowPlaneMat.opacity = scheme === 'light' ? 0.92 : 0.94;
       shadowPlaneMat.needsUpdate = true;
+
+      if (scheme === 'light') {
+        floorCastShadowMat.color.set('#5c2206');
+        floorCastShadowMat.opacity = 0.0;
+      } else {
+        floorCastShadowMat.color.set('#000000');
+        floorCastShadowMat.opacity = 0.28;
+      }
+      floorCastShadowMat.needsUpdate = true;
     },
     dispose: () => {
       for (const item of disposables) item.dispose();

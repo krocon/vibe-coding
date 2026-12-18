@@ -15,14 +15,28 @@ import type { ThemePreference } from './terminal/terminalEngine';
 
 const COLOR_SCHEME_STORAGE_KEY = 'color-scheme';
 const THEME_BG_COLORS: Record<PhosphorMode, Record<ColorScheme, string>> = {
-  green: { light: '#fff9eb', dark: '#0b0e14' },
-  amber: { light: '#fff9eb', dark: '#0c0a08' },
+  green: { light: '#f6d4b1', dark: '#0b0e14' },
+  amber: { light: '#f6d4b1', dark: '#0c0a08' },
 };
 
 let stageController: RetroStageController | null = null;
 let currentFilter: 'all' | 'video' | AppCategory = 'all';
 let currentPhosphor: PhosphorMode = 'green';
+let lastSyncedScheme: ColorScheme | null = null;
 let memorySchemeOverride: ColorScheme | null = null;
+
+function defaultPhosphorForScheme(scheme: ColorScheme): PhosphorMode {
+  return scheme === 'light' ? 'amber' : 'green';
+}
+
+function updatePhosphorUI(mode: PhosphorMode): void {
+  currentPhosphor = mode;
+  document.documentElement.dataset.phosphor = mode;
+  const phosphorBtn = document.getElementById('phosphor-toggle');
+  if (phosphorBtn) {
+    phosphorBtn.textContent = mode === 'green' ? 'CRT: Grün' : 'CRT: Amber';
+  }
+}
 
 const prefersDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -66,15 +80,7 @@ function getResolvedColorScheme(): ColorScheme {
   return override ?? getSystemScheme();
 }
 
-function syncColorSchemePresentation(): ColorScheme {
-  const override = readStoredSchemeOverride();
-  const resolved: ColorScheme = override ?? getSystemScheme();
-
-  const schemeMeta = getColorSchemeMeta();
-  if (schemeMeta) {
-    schemeMeta.content = override ?? 'light dark';
-  }
-
+function syncThemeColorMetas(override: ColorScheme | null): void {
   const palette = THEME_BG_COLORS[currentPhosphor];
   const lightThemeMeta = document.querySelector<HTMLMetaElement>(
     'meta[name="theme-color"][media*="light"]',
@@ -88,7 +94,27 @@ function syncColorSchemePresentation(): ColorScheme {
   if (darkThemeMeta) {
     darkThemeMeta.content = override ? palette[override] : palette.dark;
   }
+}
 
+function syncColorSchemePresentation(): ColorScheme {
+  const override = readStoredSchemeOverride();
+  const resolved: ColorScheme = override ?? getSystemScheme();
+  const schemeChanged = lastSyncedScheme !== resolved;
+  lastSyncedScheme = resolved;
+
+  const schemeMeta = getColorSchemeMeta();
+  if (schemeMeta) {
+    schemeMeta.content = override ?? 'light dark';
+  }
+
+  // Automatically pair Light Mode with Amber CRT and Dark Mode with Green CRT
+  if (schemeChanged) {
+    const preferredPhosphor = defaultPhosphorForScheme(resolved);
+    updatePhosphorUI(preferredPhosphor);
+    stageController?.setPhosphorMode(preferredPhosphor);
+  }
+
+  syncThemeColorMetas(override);
   stageController?.setColorScheme(resolved);
   return resolved;
 }
@@ -176,16 +202,16 @@ function createAppArticle(app: VibeApp, index: number, total: number): HTMLEleme
     article.dataset.hasVideo = 'true';
   }
 
-  // Inverted block title with icon
+  // Large frameless app title with icon on normal page background
   const h3 = document.createElement('h3');
-  h3.className = 'heading-badge heading-md';
+  h3.className = 'app-title';
   if (app.icon) {
     const icon = document.createElement('img');
     icon.className = 'app-icon';
     icon.src = app.icon;
     icon.alt = '';
-    icon.width = 44;
-    icon.height = 44;
+    icon.width = 56;
+    icon.height = 56;
     icon.loading = 'lazy';
     icon.decoding = 'async';
     h3.appendChild(icon);
@@ -529,10 +555,15 @@ async function boot(): Promise<void> {
   }
 
   try {
+    const initialScheme = getResolvedColorScheme();
+    const initialPhosphor = defaultPhosphorForScheme(initialScheme);
+    updatePhosphorUI(initialPhosphor);
+
     stageController = await initRetroStage({
       canvas,
       textarea,
-      initialColorScheme: getResolvedColorScheme(),
+      initialColorScheme: initialScheme,
+      initialPhosphor,
       onLoadProgress: (loaded, total, label) => {
         if (loadingItemsEl) {
           loadingItemsEl.textContent = `${loaded} von ${total} geladen: ${label}`;
@@ -547,12 +578,8 @@ async function boot(): Promise<void> {
       },
       onOpenApp: scrollToApp,
       onPhosphorUpdate: (mode) => {
-        currentPhosphor = mode;
-        document.documentElement.dataset.phosphor = mode;
-        syncColorSchemePresentation();
-        if (phosphorBtn) {
-          phosphorBtn.textContent = mode === 'green' ? 'CRT: Grün' : 'CRT: Amber';
-        }
+        updatePhosphorUI(mode);
+        syncThemeColorMetas(readStoredSchemeOverride());
       },
       onThemeChange: (mode) => {
         applyThemePreference(mode);

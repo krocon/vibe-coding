@@ -15,13 +15,13 @@
   }
 
   /* Raw Light & Dark palette tokens (Light: Slate Navy on #fff9eb · Dark: Apple //c P31 Green) */
-  --bg-light: #fff9eb;
+  --bg-light: #f6d4b1;
   --bg-dark: #0b0e14;
-  --stage-center-light: #fffdf5;
+  --stage-center-light: #f6d4b1;
   --stage-center-dark: #121722;
-  --stage-mid-light: #fff9eb;
+  --stage-mid-light: #f6d4b1;
   --stage-mid-dark: #121722;
-  --stage-edge-light: #f5ecd8;
+  --stage-edge-light: #f6d4b1;
   --stage-edge-dark: #121722;
   --surface-light: #fffdf7;
   --surface-dark: #131822;
@@ -125,59 +125,34 @@
   --col-media: clamp(0px, 94vw, 1080px);
 }
 
-/* Synchronizes both Light & Dark themes smoothly when user switches CRT phosphor to Amber */
+/* Synchronizes Dark theme smoothly when user switches CRT phosphor to Amber;
+   Light Mode keeps its warm #f6d4b1 + Slate Navy editorial palette with Amber CRT by default. */
 html[data-phosphor='amber'] {
-  --bg-light: #fff9eb;
   --bg-dark: #0c0a08;
-  --stage-center-light: #fffdf5;
   --stage-center-dark: #28231d;
-  --stage-mid-light: #fff9eb;
   --stage-mid-dark: #15120f;
-  --stage-edge-light: #f4e8d2;
   --stage-edge-dark: #0c0a08;
-  --surface-light: #fffdf8;
   --surface-dark: #171411;
-  --surface-raised-light: #f6ebd6;
   --surface-raised-dark: #221d18;
-  --ink-light: #8c4300;
   --ink-dark: #ffb84d;
-  --ink-body-light: #2a1e12;
   --ink-body-dark: #ffe0b5;
-  --ink-muted-light: #63462a;
   --ink-muted-dark: #d9a05b;
-  --ink-strong-light: #632e00;
   --ink-strong-dark: #ffd28a;
-  --ink-on-solid-light: #fffdf8;
   --ink-on-solid-dark: #0c0a08;
-  --border-dim-light: rgba(140, 67, 0, 0.74);
   --border-dim-dark: rgba(255, 184, 77, 0.52);
-  --shadow-pixel-light: rgba(140, 67, 0, 0.22);
   --shadow-pixel-dark: rgba(255, 184, 77, 0.24);
-  --shadow-strong-light: rgba(140, 67, 0, 0.36);
   --shadow-strong-dark: rgba(255, 184, 77, 0.36);
-  --glow-soft-light: transparent;
   --glow-soft-dark: rgba(255, 184, 77, 0.14);
-  --text-glow-light: transparent;
   --text-glow-dark: rgba(255, 184, 77, 0.32);
-  --chip-bg-light: rgba(255, 253, 248, 0.94);
   --chip-bg-dark: rgba(12, 10, 8, 0.9);
-  --drawer-bg-light: rgba(255, 249, 235, 0.97);
   --drawer-bg-dark: rgba(12, 10, 8, 0.96);
-  --backdrop-bg-light: rgba(30, 22, 14, 0.54);
   --backdrop-bg-dark: rgba(10, 8, 6, 0.84);
-  --media-shadow-color-light: rgba(42, 28, 12, 0.24);
   --media-shadow-color-dark: rgba(0, 0, 0, 0.62);
-  --media-shadow-hover-color-light: rgba(42, 28, 12, 0.34);
   --media-shadow-hover-color-dark: rgba(0, 0, 0, 0.78);
-  --media-shadow-tight-light: rgba(42, 28, 12, 0.14);
   --media-shadow-tight-dark: rgba(0, 0, 0, 0.42);
-  --portrait-shadow-color-light: rgba(42, 28, 12, 0.26);
   --portrait-shadow-color-dark: rgba(0, 0, 0, 0.7);
-  --menu-btn-shadow-light: rgba(60, 30, 6, 0.26);
   --menu-btn-shadow-dark: rgba(0, 0, 0, 0.55);
-  --scrollbar-track-light: #f3ead6;
   --scrollbar-track-dark: #171411;
-  --scrollbar-thumb-light: #8c4300;
   --scrollbar-thumb-dark: #d99438;
 }
 
@@ -767,30 +742,44 @@ main {
   padding: 96px 0;
 }
 
-/* Inverted glowing phosphor block headings (matching CRT title badge!) */
+/* Large frameless section headings directly on normal page background */
 .heading-badge {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  background-color: var(--ink);
-  color: var(--ink-on-solid);
+  justify-content: center;
+  gap: 14px;
+  max-width: min(92vw, 960px);
+  background: transparent;
+  color: var(--ink);
   font-family: var(--font-pixel);
-  padding: 10px 20px 12px;
-  margin: 0 0 28px;
-  line-height: 1.35;
+  padding: 0;
+  margin: 0 0 32px;
+  line-height: 1.3;
   text-align: center;
-  box-shadow: 6px 6px var(--shadow-pixel), 0 0 22px var(--glow-soft);
+  text-shadow: 0 0 22px var(--text-glow);
 }
 
 .heading-xl {
-  font-size: clamp(1.25rem, 3.6vw, 2rem);
+  font-size: clamp(1.75rem, 4.6vw, 3rem);
 }
 
-.heading-md {
-  font-size: clamp(0.95rem, 2.2vw, 1.25rem);
-  padding: 8px 20px 8px 12px;
-  gap: 14px;
-  margin-bottom: 14px;
+/* Large frameless app titles directly on normal page background */
+.app-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  max-width: min(92vw, 960px);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-pixel);
+  font-size: clamp(1.3rem, 3.4vw, 2.2rem);
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: 0 0 18px var(--text-glow);
+  padding: 0;
+  margin: 0 0 14px;
 }
 
 .section-divider {
@@ -989,14 +978,15 @@ main {
 }
 
 .app-icon {
-  width: clamp(34px, 5vw, 44px);
-  height: clamp(34px, 5vw, 44px);
+  width: clamp(42px, 5.4vw, 56px);
+  height: clamp(42px, 5.4vw, 56px);
   object-fit: contain;
   border: none;
   border-radius: 0;
   background: transparent;
   padding: 0;
   flex: none;
+  filter: drop-shadow(0 4px 10px var(--media-shadow-tight));
 }
 
 .app-meta {
@@ -1309,10 +1299,11 @@ dialog::backdrop {
 .dialog-title {
   margin: 0;
   font-family: var(--font-pixel);
-  font-size: clamp(0.85rem, 2.2vw, 1.15rem);
-  background: var(--ink);
-  color: var(--ink-on-solid);
-  padding: 7px 14px;
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  background: transparent;
+  color: var(--ink);
+  text-shadow: 0 0 14px var(--text-glow);
+  padding: 0;
 }
 
 .lightbox-figure {
@@ -1391,9 +1382,6 @@ dialog::backdrop {
     font-size: 0.66rem;
     padding: 6px 8px;
   }
-  .heading-badge {
-    padding: 8px 14px 10px;
-  }
 }
 
 @media (pointer: coarse) {
@@ -1410,8 +1398,6 @@ dialog::backdrop {
    Forced Colors Mode (Windows High Contrast)
    ========================================================================== */
 @media (forced-colors: active) {
-  .heading-badge,
-  .dialog-title,
   .hero-backup-name {
     border: 2px solid CanvasText;
   }
