@@ -1,23 +1,123 @@
 /* ==========================================================================
-   Dr. Marc Kronberg — Vibe-Coding Portfolio (Apple //c Dark CRT Theme)
-   Tiefschwarz + Apple //c P31 Phosphorgrün (live umschaltbar auf Amber)
+   Dr. Marc Kronberg — Vibe-Coding Portfolio (Apple //c Light & Dark Theme)
+   Hell (Snow White Archival Studio) & Dunkel (CRT Phosphor) — Grün & Amber
    ========================================================================== */
 
 :root {
-  color-scheme: dark;
-  --bg: #0b0e14;
-  --bg-stage: radial-gradient(ellipse 78% 68% at 50% 42%, #252d3b 0%, #121722 50%, #0b0e14 100%);
-  --surface: #131822;
-  --surface-raised: #1c2433;
-  --ink: #52ff78;
-  --ink-body: #b8f5c5;
-  --ink-muted: #79cf8b;
-  --ink-strong: #8effa7;
-  --ink-on-solid: #0b0e14;
-  --border-dim: rgba(82, 255, 120, 0.52);
-  --shadow-pixel: rgba(82, 255, 120, 0.24);
-  --shadow-strong: rgba(82, 255, 120, 0.36);
-  --glow-soft: rgba(82, 255, 120, 0.14);
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  /* Raw Light & Dark palette tokens (Light: Slate Navy on #fff9eb · Dark: Apple //c P31 Green) */
+  --bg-light: #fff9eb;
+  --bg-dark: #0b0e14;
+  --stage-center-light: #fffdf5;
+  --stage-center-dark: #121722;
+  --stage-mid-light: #fff9eb;
+  --stage-mid-dark: #121722;
+  --stage-edge-light: #f5ecd8;
+  --stage-edge-dark: #121722;
+  --surface-light: #fffdf7;
+  --surface-dark: #131822;
+  --surface-raised-light: #f4ecda;
+  --surface-raised-dark: #1c2433;
+  --ink-light: rgb(48, 58, 82);
+  --ink-dark: #52ff78;
+  --ink-body-light: #1e2433;
+  --ink-body-dark: #b8f5c5;
+  --ink-muted-light: #4a5673;
+  --ink-muted-dark: #79cf8b;
+  --ink-strong-light: #1c2538;
+  --ink-strong-dark: #8effa7;
+  --ink-on-solid-light: #fffdf7;
+  --ink-on-solid-dark: #0b0e14;
+  --border-dim-light: rgba(48, 58, 82, 0.62);
+  --border-dim-dark: rgba(82, 255, 120, 0.52);
+  --shadow-pixel-light: rgba(48, 58, 82, 0.22);
+  --shadow-pixel-dark: rgba(82, 255, 120, 0.24);
+  --shadow-strong-light: rgba(48, 58, 82, 0.36);
+  --shadow-strong-dark: rgba(82, 255, 120, 0.36);
+  --glow-soft-light: transparent;
+  --glow-soft-dark: rgba(82, 255, 120, 0.14);
+  --text-glow-light: transparent;
+  --text-glow-dark: rgba(82, 255, 120, 0.32);
+  --chip-bg-light: rgba(255, 253, 247, 0.94);
+  --chip-bg-dark: rgba(11, 14, 20, 0.9);
+  --drawer-bg-light: rgba(255, 249, 235, 0.97);
+  --drawer-bg-dark: rgba(11, 14, 20, 0.96);
+  --backdrop-bg-light: rgba(24, 28, 38, 0.54);
+  --backdrop-bg-dark: rgba(7, 10, 15, 0.84);
+  --media-shadow-color-light: rgba(30, 34, 48, 0.22);
+  --media-shadow-color-dark: rgba(0, 0, 0, 0.62);
+  --media-shadow-hover-color-light: rgba(30, 34, 48, 0.32);
+  --media-shadow-hover-color-dark: rgba(0, 0, 0, 0.78);
+  --media-shadow-tight-light: rgba(30, 34, 48, 0.14);
+  --media-shadow-tight-dark: rgba(0, 0, 0, 0.42);
+  --portrait-shadow-color-light: rgba(30, 34, 48, 0.26);
+  --portrait-shadow-color-dark: rgba(0, 0, 0, 0.7);
+  --menu-btn-shadow-light: rgba(24, 30, 44, 0.28);
+  --menu-btn-shadow-dark: rgba(0, 0, 0, 0.55);
+  --scrollbar-track-light: #f3ead6;
+  --scrollbar-track-dark: #131822;
+  --scrollbar-thumb-light: #4a5673;
+  --scrollbar-thumb-dark: #3fb95b;
+  --accent-red-light: #c62828;
+  --accent-red-dark: #ff5a5f;
+  --accent-red-bg-light: #c62828;
+  --accent-red-bg-dark: #cc2424;
+  --accent-red-hover-light: #a81d22;
+  --accent-red-hover-dark: #df2929;
+  --accent-red-on-solid: #ffffff;
+  --accent-red-shadow-light: rgba(198, 40, 40, 0.28);
+  --accent-red-shadow-dark: rgba(255, 90, 95, 0.36);
+
+  /* Semantic tokens resolved automatically via light-dark() */
+  --bg: light-dark(var(--bg-light), var(--bg-dark));
+  --stage-center: light-dark(var(--stage-center-light), var(--stage-center-dark));
+  --stage-mid: light-dark(var(--stage-mid-light), var(--stage-mid-dark));
+  --stage-edge: light-dark(var(--stage-edge-light), var(--stage-edge-dark));
+  --bg-stage: radial-gradient(
+    ellipse 78% 68% at 50% 42%,
+    var(--stage-center) 0%,
+    var(--stage-mid) 50%,
+    var(--stage-edge) 100%
+  );
+  --surface: light-dark(var(--surface-light), var(--surface-dark));
+  --surface-raised: light-dark(var(--surface-raised-light), var(--surface-raised-dark));
+  --ink: light-dark(var(--ink-light), var(--ink-dark));
+  --ink-body: light-dark(var(--ink-body-light), var(--ink-body-dark));
+  --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+  --ink-strong: light-dark(var(--ink-strong-light), var(--ink-strong-dark));
+  --ink-on-solid: light-dark(var(--ink-on-solid-light), var(--ink-on-solid-dark));
+  --border-dim: light-dark(var(--border-dim-light), var(--border-dim-dark));
+  --shadow-pixel: light-dark(var(--shadow-pixel-light), var(--shadow-pixel-dark));
+  --shadow-strong: light-dark(var(--shadow-strong-light), var(--shadow-strong-dark));
+  --glow-soft: light-dark(var(--glow-soft-light), var(--glow-soft-dark));
+  --text-glow: light-dark(var(--text-glow-light), var(--text-glow-dark));
+  --chip-bg: light-dark(var(--chip-bg-light), var(--chip-bg-dark));
+  --drawer-bg: light-dark(var(--drawer-bg-light), var(--drawer-bg-dark));
+  --backdrop-bg: light-dark(var(--backdrop-bg-light), var(--backdrop-bg-dark));
+  --media-shadow-color: light-dark(var(--media-shadow-color-light), var(--media-shadow-color-dark));
+  --media-shadow-hover-color: light-dark(var(--media-shadow-hover-color-light), var(--media-shadow-hover-color-dark));
+  --media-shadow-tight: light-dark(var(--media-shadow-tight-light), var(--media-shadow-tight-dark));
+  --portrait-shadow-color: light-dark(var(--portrait-shadow-color-light), var(--portrait-shadow-color-dark));
+  --menu-btn-shadow: light-dark(var(--menu-btn-shadow-light), var(--menu-btn-shadow-dark));
+  --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+  --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+  --accent-red: light-dark(var(--accent-red-light), var(--accent-red-dark));
+  --accent-red-bg: light-dark(var(--accent-red-bg-light), var(--accent-red-bg-dark));
+  --accent-red-hover: light-dark(var(--accent-red-hover-light), var(--accent-red-hover-dark));
+  --accent-red-shadow: light-dark(var(--accent-red-shadow-light), var(--accent-red-shadow-dark));
+
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: var(--ink);
+
   --font-pixel: 'Press Start 2P', monospace;
   --font-subpixel: 'Silkscreen', 'Press Start 2P', monospace;
   --font-body: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -25,21 +125,80 @@
   --col-media: clamp(0px, 94vw, 1080px);
 }
 
-/* Synchronizes page theme smoothly when user switches CRT phosphor to Amber */
+/* Synchronizes both Light & Dark themes smoothly when user switches CRT phosphor to Amber */
 html[data-phosphor='amber'] {
-  --bg: #0c0a08;
-  --bg-stage: radial-gradient(ellipse 78% 68% at 50% 42%, #28231d 0%, #15120f 52%, #0c0a08 100%);
-  --surface: #171411;
-  --surface-raised: #221d18;
-  --ink: #ffb84d;
-  --ink-body: #ffe0b5;
-  --ink-muted: #d9a05b;
-  --ink-strong: #ffd28a;
-  --ink-on-solid: #0c0a08;
-  --border-dim: rgba(255, 184, 77, 0.52);
-  --shadow-pixel: rgba(255, 184, 77, 0.24);
-  --shadow-strong: rgba(255, 184, 77, 0.36);
-  --glow-soft: rgba(255, 184, 77, 0.14);
+  --bg-light: #fff9eb;
+  --bg-dark: #0c0a08;
+  --stage-center-light: #fffdf5;
+  --stage-center-dark: #28231d;
+  --stage-mid-light: #fff9eb;
+  --stage-mid-dark: #15120f;
+  --stage-edge-light: #f4e8d2;
+  --stage-edge-dark: #0c0a08;
+  --surface-light: #fffdf8;
+  --surface-dark: #171411;
+  --surface-raised-light: #f6ebd6;
+  --surface-raised-dark: #221d18;
+  --ink-light: #8c4300;
+  --ink-dark: #ffb84d;
+  --ink-body-light: #2a1e12;
+  --ink-body-dark: #ffe0b5;
+  --ink-muted-light: #63462a;
+  --ink-muted-dark: #d9a05b;
+  --ink-strong-light: #632e00;
+  --ink-strong-dark: #ffd28a;
+  --ink-on-solid-light: #fffdf8;
+  --ink-on-solid-dark: #0c0a08;
+  --border-dim-light: rgba(140, 67, 0, 0.74);
+  --border-dim-dark: rgba(255, 184, 77, 0.52);
+  --shadow-pixel-light: rgba(140, 67, 0, 0.22);
+  --shadow-pixel-dark: rgba(255, 184, 77, 0.24);
+  --shadow-strong-light: rgba(140, 67, 0, 0.36);
+  --shadow-strong-dark: rgba(255, 184, 77, 0.36);
+  --glow-soft-light: transparent;
+  --glow-soft-dark: rgba(255, 184, 77, 0.14);
+  --text-glow-light: transparent;
+  --text-glow-dark: rgba(255, 184, 77, 0.32);
+  --chip-bg-light: rgba(255, 253, 248, 0.94);
+  --chip-bg-dark: rgba(12, 10, 8, 0.9);
+  --drawer-bg-light: rgba(255, 249, 235, 0.97);
+  --drawer-bg-dark: rgba(12, 10, 8, 0.96);
+  --backdrop-bg-light: rgba(30, 22, 14, 0.54);
+  --backdrop-bg-dark: rgba(10, 8, 6, 0.84);
+  --media-shadow-color-light: rgba(42, 28, 12, 0.24);
+  --media-shadow-color-dark: rgba(0, 0, 0, 0.62);
+  --media-shadow-hover-color-light: rgba(42, 28, 12, 0.34);
+  --media-shadow-hover-color-dark: rgba(0, 0, 0, 0.78);
+  --media-shadow-tight-light: rgba(42, 28, 12, 0.14);
+  --media-shadow-tight-dark: rgba(0, 0, 0, 0.42);
+  --portrait-shadow-color-light: rgba(42, 28, 12, 0.26);
+  --portrait-shadow-color-dark: rgba(0, 0, 0, 0.7);
+  --menu-btn-shadow-light: rgba(60, 30, 6, 0.26);
+  --menu-btn-shadow-dark: rgba(0, 0, 0, 0.55);
+  --scrollbar-track-light: #f3ead6;
+  --scrollbar-track-dark: #171411;
+  --scrollbar-thumb-light: #8c4300;
+  --scrollbar-thumb-dark: #d99438;
+}
+
+@supports not (scrollbar-color: auto) {
+  :root::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  :root::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+  }
+
+  :root::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+::selection {
+  background-color: var(--ink);
+  color: var(--ink-on-solid);
 }
 
 *,
@@ -139,8 +298,8 @@ a:hover {
   left: 0;
   right: 0;
   height: 3px;
-  background: var(--ink);
-  box-shadow: 0 0 10px var(--shadow-strong);
+  background: var(--accent-red);
+  box-shadow: 0 0 10px var(--accent-red-shadow);
   transform-origin: 0 50%;
   transform: scaleX(0);
   z-index: 25;
@@ -202,7 +361,7 @@ a:hover {
   font-size: clamp(0.85rem, 2.4vw, 1.15rem);
   letter-spacing: 0.04em;
   margin: 0 0 18px;
-  text-shadow: 0 0 14px var(--shadow-strong);
+  text-shadow: 0 0 14px var(--text-glow);
 }
 
 #loading-items {
@@ -309,7 +468,7 @@ html[data-scroll='true'] #tip-scroll {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(11, 14, 20, 0.9);
+  background: var(--chip-bg);
   color: var(--ink);
   border: 1px solid var(--ink);
   box-shadow: 4px 4px var(--shadow-pixel);
@@ -353,6 +512,10 @@ html[data-scroll='true'] #tip-scroll {
   pointer-events: auto;
 }
 
+.nav-right {
+  justify-content: flex-end;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -392,6 +555,29 @@ html[data-scroll='true'] #tip-scroll {
   padding: 8px 13px;
 }
 
+.btn-youtube svg,
+.play-mark {
+  color: var(--accent-red);
+  transition: color 0.16s ease;
+}
+
+.btn-youtube:hover {
+  background-color: var(--accent-red-bg);
+  border-color: var(--accent-red-bg);
+  color: var(--accent-red-on-solid);
+  box-shadow: 6px 6px var(--accent-red-shadow);
+}
+
+.btn-youtube:hover svg,
+.btn-youtube:hover .play-mark,
+body.menu-open .top-nav .btn-youtube svg {
+  color: currentColor;
+}
+
+.link-promo:hover {
+  color: var(--accent-red);
+}
+
 /* Reveal left nav buttons once scrolled past 10px (or when menu open / focused) */
 .nav-left .btn {
   opacity: 0;
@@ -405,20 +591,77 @@ body.menu-open .nav-left .btn,
   pointer-events: auto;
 }
 
-/* Top-right CRT controls stay crisp in Hero (0..1.45vh) and fade out cleanly while reading */
-.nav-right .crt-ctrl {
+/* Top-right CRT controls stay crisp in Hero (0..1.45vh) and fade out cleanly while reading;
+   the Light/Dark toggle stays anchored at top-right across the entire page. */
+.nav-right .crt-ctrl,
+.nav-right .theme-toggle-btn {
   font-size: 0.72rem;
   padding: 6px 10px;
   min-block-size: 36px;
 }
 
-body.past-hero .nav-right {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+.theme-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-body.past-hero .nav-right:focus-within {
+/* Non-color branching for theme toggle options & adaptive About portrait (works even without JS!) */
+.theme-opt-to-light,
+.portrait-dark {
+  display: none;
+}
+
+.theme-opt-to-dark {
+  display: inline-flex;
+}
+
+.portrait-light {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+    .theme-opt-to-light {
+      display: inline-flex;
+    }
+
+    .portrait-dark {
+      display: block;
+    }
+
+    .theme-opt-to-dark,
+    .portrait-light {
+      display: none;
+    }
+  }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  .theme-opt-to-light {
+    display: inline-flex;
+  }
+
+  .portrait-dark {
+    display: block;
+  }
+
+  .theme-opt-to-dark,
+  .portrait-light {
+    display: none;
+  }
+}
+
+body.past-hero .nav-right .crt-ctrl {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  visibility: hidden;
+}
+
+body.past-hero .nav-right .crt-ctrl:focus-visible {
+  position: static;
+  visibility: visible;
   opacity: 1;
   pointer-events: auto;
 }
@@ -427,10 +670,10 @@ body.menu-open .top-nav .btn {
   background-color: var(--ink);
   color: var(--ink-on-solid);
   border-color: var(--ink-on-solid);
-  box-shadow: 5px 5px rgba(0, 0, 0, 0.55);
+  box-shadow: 5px 5px var(--menu-btn-shadow);
 }
 
-/* Full-height dark phosphor slide-in drawer */
+/* Full-height adaptive slide-in drawer */
 .menu-body {
   position: fixed;
   top: 0;
@@ -438,7 +681,7 @@ body.menu-open .top-nav .btn {
   left: -100px;
   right: 100vw;
   z-index: 10;
-  background-color: rgba(11, 14, 20, 0.96);
+  background-color: var(--drawer-bg);
   border-right: dashed 2px var(--ink);
   color: var(--ink);
   overflow: hidden;
@@ -469,7 +712,7 @@ body.menu-open .menu-body {
   color: var(--ink);
   text-decoration: none;
   padding: 8px 12px;
-  text-shadow: 0 0 12px var(--shadow-pixel);
+  text-shadow: 0 0 12px var(--text-glow);
   transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 
@@ -506,7 +749,7 @@ main {
   align-items: center;
   justify-content: center;
   padding: 96px 16px;
-  scroll-margin-top: 24px;
+  scroll-margin-top: 64px;
 }
 
 #projects.content-section {
@@ -602,11 +845,16 @@ main {
 }
 
 .portrait-frame img {
-  display: block;
   width: 100%;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.7));
+  filter: drop-shadow(0 12px 26px var(--portrait-shadow-color));
+}
+
+/* Align cream-sweater bust cleanly with top of bio copy (compensates top headroom in 512×512 bust) */
+.portrait-frame .portrait-light {
+  margin-top: -34px;
+  filter: drop-shadow(0 8px 18px rgba(30, 34, 48, 0.16));
 }
 
 .about-copy p {
@@ -697,6 +945,17 @@ main {
   background: var(--ink);
   color: var(--ink-on-solid);
   border: solid 2px var(--ink);
+}
+
+.filter-btn[data-filter='video'].is-active {
+  background: var(--accent-red-bg);
+  color: var(--accent-red-on-solid);
+  border-color: var(--accent-red-bg);
+  box-shadow: 1px 1px var(--bg), 4px 4px var(--accent-red-shadow);
+}
+
+.filter-btn[data-filter='video'].is-active .play-mark {
+  color: currentColor;
 }
 
 .filter-status {
@@ -839,47 +1098,58 @@ main {
   border-color: var(--ink);
 }
 
-.app-links .btn-promo {
-  background: var(--ink);
-  color: var(--ink-on-solid);
-  border: solid 1px var(--ink);
-  box-shadow: 5px 5px var(--shadow-strong);
+.btn-promo {
+  background-color: var(--accent-red-bg);
+  color: var(--accent-red-on-solid);
+  border: solid 1px var(--accent-red-bg);
+  box-shadow: 5px 5px var(--accent-red-shadow);
   font-weight: 700;
 }
 
-.app-links .btn-promo:hover {
-  background: var(--ink-strong);
-  color: var(--ink-on-solid);
-  border-color: var(--ink-strong);
+.btn-promo:hover {
+  background-color: var(--accent-red-hover);
+  color: var(--accent-red-on-solid);
+  border-color: var(--accent-red-hover);
+  box-shadow: 6px 6px var(--accent-red-shadow);
 }
 
-/* Clean borderless screenshot frame + Lightbox trigger */
+/* Frameless screenshot trigger — drop shadow hugs the actual image directly */
 .app-media-btn {
-  display: block;
-  width: var(--col-media);
+  display: inline-flex;
+  justify-content: center;
+  width: auto;
+  max-width: var(--col-media);
   padding: 0;
   margin-bottom: 16px;
   border: none;
-  border-radius: 6px;
   background: transparent;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  box-shadow: none;
   cursor: zoom-in;
-  overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: visible;
+  transition: transform 0.2s ease;
 }
 
 .app-media-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.8);
 }
 
 .app-media-btn img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: min(100%, var(--col-media));
   height: auto;
   max-height: 74vh;
-  object-fit: contain;
+  border: none;
+  border-radius: 6px;
   background: transparent;
+  filter: drop-shadow(0 18px 28px var(--media-shadow-color))
+    drop-shadow(0 4px 10px var(--media-shadow-tight));
+  transition: filter 0.2s ease;
+}
+
+.app-media-btn:hover img {
+  filter: drop-shadow(0 24px 36px var(--media-shadow-hover-color))
+    drop-shadow(0 6px 14px var(--media-shadow-tight));
 }
 
 /* Smooth compositor-only scroll reveal when a screenshot scrolls into view */
@@ -911,8 +1181,7 @@ main {
       opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
       translate 0.65s cubic-bezier(0.22, 1, 0.36, 1),
       scale 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.2s ease,
-      box-shadow 0.2s ease;
+      transform 0.2s ease;
   }
 
   .app-media-btn.reveal-pending {
@@ -993,7 +1262,7 @@ main {
 }
 
 /* ==========================================================================
-   Native <dialog> Lightbox & Legal Modal (Dark Phosphor Style)
+   Native <dialog> Lightbox & Legal Modal (Adaptive Light / Dark Style)
    ========================================================================== */
 .retro-dialog {
   width: min(1120px, 94vw);
@@ -1016,7 +1285,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgba(7, 10, 15, 0.84);
+  background: var(--backdrop-bg, light-dark(rgba(16, 26, 20, 0.56), rgba(7, 10, 15, 0.84)));
   backdrop-filter: blur(5px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -1061,8 +1330,9 @@ dialog::backdrop {
   width: auto;
   height: auto;
   border: none;
-  border-radius: 4px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+  border-radius: 6px;
+  filter: drop-shadow(0 16px 26px var(--media-shadow-color))
+    drop-shadow(0 4px 10px var(--media-shadow-tight));
   background: transparent;
 }
 
@@ -1095,8 +1365,40 @@ dialog::backdrop {
 /* ==========================================================================
    Coarse Pointer / Mobile Ergonomics
    ========================================================================== */
+@media (max-width: 640px) {
+  .top-nav {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+  .nav-left,
+  .nav-right {
+    gap: 5px;
+  }
+  .nav-left .icon-btn {
+    min-inline-size: 36px;
+    min-block-size: 36px;
+    padding: 6px 8px;
+  }
+  .nav-left .text-btn {
+    min-block-size: 36px;
+    font-size: 0.66rem;
+    padding: 6px 8px;
+  }
+  .nav-right .crt-ctrl,
+  .nav-right .theme-toggle-btn {
+    font-size: 0.66rem;
+    padding: 6px 8px;
+  }
+  .heading-badge {
+    padding: 8px 14px 10px;
+  }
+}
+
 @media (pointer: coarse) {
   .btn,
+  .top-nav .btn,
   .filter-btn,
   .link-btn,
   .tip-chip {
@@ -1104,17 +1406,28 @@ dialog::backdrop {
   }
 }
 
-@media (max-width: 640px) {
-  .top-nav {
-    top: 10px;
-    left: 10px;
-    right: 10px;
+/* ==========================================================================
+   Forced Colors Mode (Windows High Contrast)
+   ========================================================================== */
+@media (forced-colors: active) {
+  .heading-badge,
+  .dialog-title,
+  .hero-backup-name {
+    border: 2px solid CanvasText;
   }
-  .nav-right .crt-ctrl {
-    font-size: 0.66rem;
-    padding: 6px 8px;
+
+  .btn,
+  .filter-btn,
+  .fact-box,
+  .skills li,
+  .tip-chip,
+  .retro-dialog {
+    border-color: ButtonText;
+    box-shadow: none;
   }
-  .heading-badge {
-    padding: 8px 14px 10px;
+
+  .filter-btn.is-active {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
   }
 }

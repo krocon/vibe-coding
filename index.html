@@ -4,8 +4,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0b0e14" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var s = localStorage.getItem('color-scheme');
+        if (s === 'light' || s === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = s;
+        }
+      } catch (e) {}
+    </script>
+    <meta name="theme-color" content="#fff9eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme: dark)" />
     <title>Dr. Marc Kronberg — Vibe-Coding Portfolio (Apple //c)</title>
     <meta
       name="description"
@@ -59,7 +68,7 @@
             </svg>
           </a>
 
-          <a class="btn icon-btn" href="https://www.youtube.com/@MarcKronberg" target="_blank" rel="noopener noreferrer" aria-label="YouTube Kanal von Marc Kronberg">
+          <a class="btn icon-btn btn-youtube" href="https://www.youtube.com/@MarcKronberg" target="_blank" rel="noopener noreferrer" aria-label="YouTube Kanal von Marc Kronberg">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
               <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
             </svg>
@@ -85,6 +94,23 @@
           </button>
           <button type="button" id="motion-toggle" class="btn text-btn crt-ctrl">
             Pause
+          </button>
+          <button type="button" id="theme-toggle" class="btn text-btn theme-toggle-btn">
+            <span class="theme-opt theme-opt-to-light">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+              </svg>
+              <span>Hell</span>
+              <span class="visually-hidden"> – Farbschema umschalten</span>
+            </span>
+            <span class="theme-opt theme-opt-to-dark">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter">
+                <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z" />
+              </svg>
+              <span>Dunkel</span>
+              <span class="visually-hidden"> – Farbschema umschalten</span>
+            </span>
           </button>
         </div>
       </nav>
@@ -144,7 +170,18 @@
           <div class="portrait-stage">
             <div class="portrait-frame">
               <img
-                id="about-portrait-img"
+                id="about-portrait-light"
+                class="portrait-img portrait-light"
+                src="./images/marc/bust-2.webp"
+                alt="Marc Kronberg lächelnd im hellen Strickpullover"
+                width="512"
+                height="512"
+                loading="eager"
+                decoding="async"
+              />
+              <img
+                id="about-portrait-dark"
+                class="portrait-img portrait-dark"
                 src="./images/marc/marc-portrait-dunkelblau.webp"
                 alt="Marc Kronberg lächelnd im dunkelblauen Strickpullover"
                 width="600"
@@ -167,7 +204,7 @@
               Neben meiner Enterprise-Beratung (Banking, Bahn, Energie, Telekommunikation) und meiner
               Open-Source-Tabellenkomponente
               <a href="https://gui.expert/" target="_blank" rel="noopener noreferrer">GUI Expert Table</a>
-              (<a href="https://www.youtube.com/shorts/hyq-PCTmPM0" target="_blank" rel="noopener noreferrer" aria-label="Promo-Video zu GUI Expert Table auf YouTube ansehen">▶ Promo-Video ↗</a>)
+              (<a class="link-promo" href="https://www.youtube.com/shorts/hyq-PCTmPM0" target="_blank" rel="noopener noreferrer" aria-label="Promo-Video zu GUI Expert Table auf YouTube ansehen"><span class="play-mark" aria-hidden="true">▶</span> Promo-Video ↗</a>)
               entstehen hier meine <strong>Vibe-Coding-Apps</strong>: schnelle, lokale Desktop- und
               Web-Werkzeuge, gebaut mit Coding Agents (Claude, Cursor, Antigravity, GitHub Copilot) —
               wobei Architektur, UX und Qualitätssicherung konsequent in meiner Hand bleiben.
@@ -226,7 +263,7 @@
               Dev &amp; Web Labs (5)
             </button>
             <button type="button" class="filter-btn" data-filter="video" aria-pressed="false">
-              ▶ Mit Promo-Video (9)
+              <span class="play-mark" aria-hidden="true">▶</span> Mit Promo-Video (9)
             </button>
           </div>
 
@@ -261,10 +298,10 @@
           <a class="btn action-btn" href="https://github.com/krocon" target="_blank" rel="noopener noreferrer">
             GitHub @krocon ↗
           </a>
-          <a class="btn action-btn" href="https://www.youtube.com/@MarcKronberg" target="_blank" rel="noopener noreferrer">
-            YouTube ↗
+          <a class="btn action-btn btn-youtube" href="https://www.youtube.com/@MarcKronberg" target="_blank" rel="noopener noreferrer">
+            <span class="play-mark" aria-hidden="true">▶</span> YouTube ↗
           </a>
-          <a class="btn action-btn" href="https://www.youtube.com/@MarcKronberg/shorts" target="_blank" rel="noopener noreferrer">
+          <a class="btn action-btn btn-promo" href="https://www.youtube.com/@MarcKronberg/shorts" target="_blank" rel="noopener noreferrer">
             ▶ Promo-Shorts (11) ↗
           </a>
           <a class="btn action-btn" href="https://www.xing.com/profile/Marc_Kronberg" target="_blank" rel="noopener noreferrer">
@@ -333,6 +370,8 @@
         <p>
           Diese Website arbeitet ohne Cookies, ohne Analyse-Tracker und ohne externe Schriftarten-CDNs.
           Alle verwendeten Schriftarten, Grafiken und 3D-Shader werden vollständig lokal ausgeliefert.
+          Nur eine explizit gewählte Hell/Dunkel-Einstellung wird rein funktional lokal im Browser
+          (<code>localStorage</code>) gespeichert und beim Zurücksetzen auf die Systemeinstellung wieder entfernt.
         </p>
         <p>
           Externe Plattformen (GitHub, YouTube, Xing, krocon.de) sind ausschließlich als normale Links

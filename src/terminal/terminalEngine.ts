@@ -7,9 +7,12 @@ interface FSNode {
   content?: string;
 }
 
+export type ThemePreference = 'light' | 'dark' | 'system';
+
 export interface TerminalCallbacks {
   onModeChange: (isHome: boolean) => void;
   onPhosphorChange: (mode: PhosphorMode) => void;
+  onThemeChange?: (mode: ThemePreference) => void;
   onCycleFace: () => number;
   onOpenApp: (slug: string) => void;
   onDiskActivity: () => void;
@@ -201,7 +204,7 @@ export class AppleIIcTerminal {
 
   private autocomplete(textarea: HTMLTextAreaElement): void {
     const parts = this.inputBuffer.split(/\s+/);
-    const commands = ['help', 'ls', 'cd', 'cat', 'show', 'apps', 'videos', 'open', 'about', 'contact', 'face', 'color', 'neofetch', 'clear', 'home', 'pwd', 'whoami'];
+    const commands = ['help', 'ls', 'cd', 'cat', 'show', 'apps', 'videos', 'open', 'about', 'contact', 'face', 'color', 'theme', 'mode', 'neofetch', 'clear', 'home', 'pwd', 'whoami'];
     if (parts.length <= 1) {
       const match = commands.find((c) => c.startsWith(parts[0].toLowerCase()));
       if (match) {
@@ -304,9 +307,27 @@ export class AppleIIcTerminal {
       return;
     }
 
-    if (cmd === 'color' || cmd === 'theme' || cmd === 'phosphor') {
+    if (cmd === 'color' || cmd === 'theme' || cmd === 'mode' || cmd === 'phosphor') {
       const arg = (args[0] || '').toLowerCase();
-      if (arg === 'amber' || arg === 'orange') {
+      if (arg === 'light' || arg === 'hell') {
+        this.callbacks.onThemeChange?.('light');
+        if (!this.isHome) {
+          this.enterConsoleMode(rawCmd);
+          this.pushLines(['Farbschema umgeschaltet: LIGHT MODE (Snow White)']);
+        }
+      } else if (arg === 'dark' || arg === 'dunkel') {
+        this.callbacks.onThemeChange?.('dark');
+        if (!this.isHome) {
+          this.enterConsoleMode(rawCmd);
+          this.pushLines(['Farbschema umgeschaltet: DARK MODE (CRT Studio)']);
+        }
+      } else if (arg === 'auto' || arg === 'system') {
+        this.callbacks.onThemeChange?.('system');
+        if (!this.isHome) {
+          this.enterConsoleMode(rawCmd);
+          this.pushLines(['Farbschema: SYSTEM (folgt OS-Einstellung)']);
+        }
+      } else if (arg === 'amber' || arg === 'orange') {
         this.callbacks.onPhosphorChange('amber');
         if (!this.isHome) {
           this.enterConsoleMode(rawCmd);
@@ -320,7 +341,11 @@ export class AppleIIcTerminal {
         }
       } else {
         this.enterConsoleMode(rawCmd);
-        this.pushLines(['Nutzung: color green | color amber']);
+        this.pushLines([
+          'Nutzung:',
+          '  theme light | dark | auto   Hell/Dunkel/System',
+          '  color green | amber         CRT-Phosphorfarbe',
+        ]);
       }
       return;
     }
@@ -353,7 +378,8 @@ export class AppleIIcTerminal {
           '  about           Profil Dr. Marc Kronberg',
           '  contact         Kontakt & Links anzeigen',
           '  face            Portrait-Bueste wechseln (1-3)',
-          '  color green|amber  CRT-Phosphor umschalten',
+          '  theme light|dark|auto  Hell-/Dunkel-Modus',
+          '  color green|amber      CRT-Phosphor umschalten',
           '  neofetch        Apple //c Systeminfos',
           '  home / clear    Zurueck zum Startbildschirm',
           '',

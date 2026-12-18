@@ -8,10 +8,110 @@ import '@fontsource/ibm-plex-mono/700.css';
 import './styles/main.css';
 
 import { VIBE_APPS, type AppCategory, type VibeApp } from './data/apps';
+import type { ColorScheme } from './scene/appleIIcModel';
+import type { PhosphorMode } from './scene/crtPipeline';
 import { initRetroStage, type RetroStageController } from './scene/retroStage';
+import type { ThemePreference } from './terminal/terminalEngine';
+
+const COLOR_SCHEME_STORAGE_KEY = 'color-scheme';
+const THEME_BG_COLORS: Record<PhosphorMode, Record<ColorScheme, string>> = {
+  green: { light: '#fff9eb', dark: '#0b0e14' },
+  amber: { light: '#fff9eb', dark: '#0c0a08' },
+};
 
 let stageController: RetroStageController | null = null;
 let currentFilter: 'all' | 'video' | AppCategory = 'all';
+let currentPhosphor: PhosphorMode = 'green';
+let memorySchemeOverride: ColorScheme | null = null;
+
+const prefersDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+function getColorSchemeMeta(): HTMLMetaElement | null {
+  return document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+}
+
+function readStoredSchemeOverride(): ColorScheme | null {
+  try {
+    const val = localStorage.getItem(COLOR_SCHEME_STORAGE_KEY);
+    if (val === 'light' || val === 'dark') {
+      memorySchemeOverride = val;
+      return val;
+    }
+    memorySchemeOverride = null;
+    return null;
+  } catch {
+    return memorySchemeOverride;
+  }
+}
+
+function writeStoredSchemeOverride(override: ColorScheme | null): void {
+  memorySchemeOverride = override;
+  try {
+    if (override === null) {
+      localStorage.removeItem(COLOR_SCHEME_STORAGE_KEY);
+    } else {
+      localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, override);
+    }
+  } catch {
+    // Storage blocked: still apply in-memory override to document meta
+  }
+}
+
+function getSystemScheme(): ColorScheme {
+  return prefersDarkQuery.matches ? 'dark' : 'light';
+}
+
+function getResolvedColorScheme(): ColorScheme {
+  const override = readStoredSchemeOverride();
+  return override ?? getSystemScheme();
+}
+
+function syncColorSchemePresentation(): ColorScheme {
+  const override = readStoredSchemeOverride();
+  const resolved: ColorScheme = override ?? getSystemScheme();
+
+  const schemeMeta = getColorSchemeMeta();
+  if (schemeMeta) {
+    schemeMeta.content = override ?? 'light dark';
+  }
+
+  const palette = THEME_BG_COLORS[currentPhosphor];
+  const lightThemeMeta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"][media*="light"]',
+  );
+  const darkThemeMeta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"][media*="dark"]',
+  );
+  if (lightThemeMeta) {
+    lightThemeMeta.content = override ? palette[override] : palette.light;
+  }
+  if (darkThemeMeta) {
+    darkThemeMeta.content = override ? palette[override] : palette.dark;
+  }
+
+  stageController?.setColorScheme(resolved);
+  return resolved;
+}
+
+function toggleColorScheme(): void {
+  const systemScheme = getSystemScheme();
+  const currentRendered = getResolvedColorScheme();
+  const target: ColorScheme = currentRendered === 'dark' ? 'light' : 'dark';
+
+  // Two-state toggle logic: store literal override only when diverging from system;
+  // remove stored entry when returning to system so future OS changes are honored.
+  if (target === systemScheme) {
+    writeStoredSchemeOverride(null);
+  } else {
+    writeStoredSchemeOverride(target);
+  }
+  syncColorSchemePresentation();
+}
+
+function applyThemePreference(mode: ThemePreference): void {
+  writeStoredSchemeOverride(mode === 'system' ? null : mode);
+  syncColorSchemePresentation();
+}
 
 function installDialogClosedByFallback(): void {
   if ('closedBy' in HTMLDialogElement.prototype) return;
@@ -46,9 +146,9 @@ function openLightbox(app: VibeApp): void {
   captionEl.textContent = `${app.tagline} (${app.version})`;
 
   linksEl.replaceChildren();
-  const addLink = (label: string, href: string) => {
+  const addLink = (label: string, href: string, extraClass = '') => {
     const a = document.createElement('a');
-    a.className = 'btn text-btn';
+    a.className = extraClass ? `btn text-btn ${extraClass}` : 'btn text-btn';
     a.href = href;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -60,7 +160,7 @@ function openLightbox(app: VibeApp): void {
   if (app.liveUrl) addLink('Live-App starten ↗', app.liveUrl);
   if (app.promoVideos) {
     for (const v of app.promoVideos) {
-      addLink(`▶ ${v.label} ↗`, v.url);
+      addLink(`▶ ${v.label} ↗`, v.url, 'btn-promo');
     }
   }
 
@@ -316,6 +416,21 @@ function setupUI(): void {
   renderAppsList();
   installDialogClosedByFallback();
   setupScreenshotRevealFallback();
+  syncColorSchemePresentation();
+
+  // Light / Dark color-scheme toggle + OS preference & cross-tab storage sync
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    toggleColorScheme();
+  });
+  prefersDarkQuery.addEventListener('change', () => {
+    // Never remove a stored override on OS change; only re-sync resolved presentation
+    syncColorSchemePresentation();
+  });
+  window.addEventListener('storage', (e) => {
+    if (e.key === COLOR_SCHEME_STORAGE_KEY || e.key === null) {
+      syncColorSchemePresentation();
+    }
+  });
 
   // Category filter buttons
   document.querySelectorAll<HTMLButtonElement>('.filter-btn').forEach((btn) => {
@@ -417,6 +532,7 @@ async function boot(): Promise<void> {
     stageController = await initRetroStage({
       canvas,
       textarea,
+      initialColorScheme: getResolvedColorScheme(),
       onLoadProgress: (loaded, total, label) => {
         if (loadingItemsEl) {
           loadingItemsEl.textContent = `${loaded} von ${total} geladen: ${label}`;
@@ -431,14 +547,15 @@ async function boot(): Promise<void> {
       },
       onOpenApp: scrollToApp,
       onPhosphorUpdate: (mode) => {
+        currentPhosphor = mode;
         document.documentElement.dataset.phosphor = mode;
-        const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-        if (themeMeta) {
-          themeMeta.content = mode === 'green' ? '#060a07' : '#090704';
-        }
+        syncColorSchemePresentation();
         if (phosphorBtn) {
           phosphorBtn.textContent = mode === 'green' ? 'CRT: Grün' : 'CRT: Amber';
         }
+      },
+      onThemeChange: (mode) => {
+        applyThemePreference(mode);
       },
     });
 

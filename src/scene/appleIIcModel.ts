@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+export type ColorScheme = 'light' | 'dark';
+
 export interface AppleIIcRig {
   root: THREE.Group;
   screenMesh: THREE.Mesh;
@@ -8,6 +10,7 @@ export interface AppleIIcRig {
   powerLedMaterial: THREE.MeshStandardMaterial;
   setDiskActivity: (intensity: number) => void;
   setPhosphorTint: (mode: 'green' | 'amber') => void;
+  setColorScheme: (scheme: ColorScheme) => void;
   dispose: () => void;
 }
 
@@ -309,9 +312,9 @@ function createKeycapAtlasTexture(keys: Array<{ top?: string; main?: string; ico
 }
 
 /**
- * Subtle dark-studio ambient floor pool + tight chassis contact shadow.
+ * Subtle studio ambient floor pool + tight chassis contact shadow for dark or light cyclorama.
  */
-function createContactShadowTexture(): THREE.CanvasTexture {
+function createContactShadowTexture(scheme: ColorScheme): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -319,23 +322,44 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, size, size);
 
-  const glow = ctx.createRadialGradient(size * 0.5, size * 0.52, size * 0.14, size * 0.5, size * 0.52, size * 0.49);
-  glow.addColorStop(0, 'rgba(42, 130, 68, 0.16)');
-  glow.addColorStop(0.5, 'rgba(26, 84, 44, 0.08)');
-  glow.addColorStop(0.82, 'rgba(12, 38, 20, 0.025)');
-  glow.addColorStop(1, 'rgba(6, 10, 7, 0.0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, size, size);
+  if (scheme === 'dark') {
+    const glow = ctx.createRadialGradient(size * 0.5, size * 0.52, size * 0.14, size * 0.5, size * 0.52, size * 0.49);
+    glow.addColorStop(0, 'rgba(42, 130, 68, 0.16)');
+    glow.addColorStop(0.5, 'rgba(26, 84, 44, 0.08)');
+    glow.addColorStop(0.82, 'rgba(12, 38, 20, 0.025)');
+    glow.addColorStop(1, 'rgba(6, 10, 7, 0.0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, size, size);
 
-  ctx.save();
-  ctx.scale(1.12, 0.94);
-  const ao = ctx.createRadialGradient(size * 0.446, size * 0.56, size * 0.04, size * 0.446, size * 0.56, size * 0.31);
-  ao.addColorStop(0, 'rgba(0, 0, 0, 0.88)');
-  ao.addColorStop(0.62, 'rgba(0, 0, 0, 0.46)');
-  ao.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
-  ctx.fillStyle = ao;
-  ctx.fillRect(0, 0, size, size);
-  ctx.restore();
+    ctx.save();
+    ctx.scale(1.12, 0.94);
+    const ao = ctx.createRadialGradient(size * 0.446, size * 0.56, size * 0.04, size * 0.446, size * 0.56, size * 0.31);
+    ao.addColorStop(0, 'rgba(0, 0, 0, 0.88)');
+    ao.addColorStop(0.62, 'rgba(0, 0, 0, 0.46)');
+    ao.addColorStop(1, 'rgba(0, 0, 0, 0.0)');
+    ctx.fillStyle = ao;
+    ctx.fillRect(0, 0, size, size);
+    ctx.restore();
+  } else {
+    // Crisp daylight studio contact shadow grounding Snow White ABS on light cyclorama
+    ctx.save();
+    ctx.scale(1.14, 0.96);
+    const softPool = ctx.createRadialGradient(
+      size * 0.44,
+      size * 0.55,
+      size * 0.05,
+      size * 0.44,
+      size * 0.55,
+      size * 0.39,
+    );
+    softPool.addColorStop(0, 'rgba(24, 30, 26, 0.38)');
+    softPool.addColorStop(0.45, 'rgba(24, 30, 26, 0.19)');
+    softPool.addColorStop(0.76, 'rgba(24, 30, 26, 0.06)');
+    softPool.addColorStop(1, 'rgba(24, 30, 26, 0.0)');
+    ctx.fillStyle = softPool;
+    ctx.fillRect(0, 0, size, size);
+    ctx.restore();
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -1223,18 +1247,17 @@ export function buildAppleIIcModel(crtMaterial: THREE.ShaderMaterial): AppleIIcR
   // =========================================================================
   // 4. STUDIO FLOOR AMBIENT HALO & CONTACT SHADOW PLANE
   // =========================================================================
-  const shadowTex = track(createContactShadowTexture());
-  const shadowPlane = new THREE.Mesh(
-    track(new THREE.PlaneGeometry(11.4, 10.8)),
-    track(
-      new THREE.MeshBasicMaterial({
-        map: shadowTex,
-        transparent: true,
-        depthWrite: false,
-        opacity: 0.94,
-      }),
-    ),
+  const darkShadowTex = track(createContactShadowTexture('dark'));
+  const lightShadowTex = track(createContactShadowTexture('light'));
+  const shadowPlaneMat = track(
+    new THREE.MeshBasicMaterial({
+      map: darkShadowTex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.94,
+    }),
   );
+  const shadowPlane = new THREE.Mesh(track(new THREE.PlaneGeometry(11.4, 10.8)), shadowPlaneMat);
   shadowPlane.rotation.x = -Math.PI / 2;
   shadowPlane.position.set(0.05, -3.96, 0.15);
   root.add(shadowPlane);
@@ -1256,6 +1279,11 @@ export function buildAppleIIcModel(crtMaterial: THREE.ShaderMaterial): AppleIIcR
         powerLedMaterial.color.set('#ffaa33');
         powerLedMaterial.emissive.set('#ffaa33');
       }
+    },
+    setColorScheme: (scheme: ColorScheme) => {
+      shadowPlaneMat.map = scheme === 'light' ? lightShadowTex : darkShadowTex;
+      shadowPlaneMat.opacity = scheme === 'light' ? 0.88 : 0.94;
+      shadowPlaneMat.needsUpdate = true;
     },
     dispose: () => {
       for (const item of disposables) item.dispose();

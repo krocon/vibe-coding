@@ -1,19 +1,27 @@
 import * as THREE from 'three';
-import { buildAppleIIcModel, createStudioEnvironment, type AppleIIcRig } from './appleIIcModel';
+import {
+  buildAppleIIcModel,
+  createStudioEnvironment,
+  type AppleIIcRig,
+  type ColorScheme,
+} from './appleIIcModel';
 import { createCRTPipeline, type CRTPipeline, type PhosphorMode } from './crtPipeline';
-import { AppleIIcTerminal } from '../terminal/terminalEngine';
+import { AppleIIcTerminal, type ThemePreference } from '../terminal/terminalEngine';
 
 export interface RetroStageOptions {
   canvas: HTMLCanvasElement;
   textarea: HTMLTextAreaElement;
+  initialColorScheme?: ColorScheme;
   onLoadProgress: (loaded: number, total: number, label: string) => void;
   onLoadComplete: () => void;
   onOpenApp: (slug: string) => void;
   onPhosphorUpdate: (mode: PhosphorMode) => void;
+  onThemeChange?: (mode: ThemePreference) => void;
 }
 
 export interface RetroStageController {
   togglePhosphor: () => PhosphorMode;
+  setColorScheme: (scheme: ColorScheme) => void;
   cycleFace: () => number;
   setPaused: (paused: boolean) => void;
   isPaused: () => boolean;
@@ -135,6 +143,34 @@ export async function initRetroStage(opts: RetroStageOptions): Promise<RetroStag
   scene.add(appleRig.root);
   report('Apple //c 3D-Modell aufgebaut');
 
+  const applyStageLighting = (scheme: ColorScheme) => {
+    appleRig.setColorScheme(scheme);
+    if (scheme === 'light') {
+      hemiLight.color.set('#f5f7f5');
+      hemiLight.groundColor.set('#9ba49d');
+      hemiLight.intensity = 0.86;
+      keyLight.intensity = 1.62;
+      fillLight.color.set('#d2dcd5');
+      fillLight.intensity = 0.56;
+      rimLight.color.set('#dce5de');
+      rimLight.intensity = 0.42;
+      crtSpillLight.intensity = 0.4;
+      renderer.toneMappingExposure = 0.97;
+    } else {
+      hemiLight.color.set('#f2f8f3');
+      hemiLight.groundColor.set('#16281c');
+      hemiLight.intensity = 0.95;
+      keyLight.intensity = 1.78;
+      fillLight.color.set('#d6e5d9');
+      fillLight.intensity = 0.68;
+      rimLight.color.set('#e4ffea');
+      rimLight.intensity = 0.78;
+      crtSpillLight.intensity = 0.75;
+      renderer.toneMappingExposure = 1.06;
+    }
+  };
+  applyStageLighting(opts.initialColorScheme ?? 'dark');
+
   // Interactive Apple IIc terminal controller
   let diskActivity = 0;
   let canvasDirty = true;
@@ -148,6 +184,9 @@ export async function initRetroStage(opts: RetroStageOptions): Promise<RetroStag
       appleRig.setPhosphorTint(mode);
       crtSpillLight.color.set(mode === 'green' ? '#4dff73' : '#ffaa38');
       opts.onPhosphorUpdate(mode);
+    },
+    onThemeChange: (mode) => {
+      opts.onThemeChange?.(mode);
     },
     onCycleFace: () => {
       currentFaceIdx = (currentFaceIdx + 1) % bustTextures.length;
@@ -424,6 +463,10 @@ export async function initRetroStage(opts: RetroStageOptions): Promise<RetroStag
       opts.onPhosphorUpdate(next);
       renderSingleFrame(performance.now());
       return next;
+    },
+    setColorScheme: (scheme: ColorScheme) => {
+      applyStageLighting(scheme);
+      renderSingleFrame(performance.now());
     },
     cycleFace: () => {
       currentFaceIdx = (currentFaceIdx + 1) % bustTextures.length;
